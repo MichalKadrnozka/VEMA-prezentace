@@ -2,6 +2,7 @@ import express from "express";
 import path from "node:path";
 import fs from "node:fs/promises";
 import crypto from "node:crypto";
+import os from "node:os";
 import { ROOT, OUTPUT_DIR, SEED_FILE, getContent, saveContent, ensureOutput } from "./store.js";
 import { buildPptx } from "./pptx.js";
 import { renderVideo } from "./video.js";
@@ -47,6 +48,33 @@ app.get("/api/voices/sample", async (req, res, next) => {
   }
 });
 
+// Vlastní krátký text pro porovnání hlasů. Audio se po odeslání smaže z disku.
+app.post("/api/voices/sample", async (req, res, next) => {
+  let dir;
+  try {
+    const voice = String(req.body?.voice || "");
+    const text = String(req.body?.text || "").replace(/\s+/g, " ").trim();
+    if (!VOICES.some((v) => v.id === voice)) {
+      return res.status(400).json({ error: "Vyberte platný hlas." });
+    }
+    if (!text) return res.status(400).json({ error: "Zadejte text ukázky." });
+    if (Array.from(text).length > 500) {
+      return res.status(400).json({ error: "Ukázka může mít nejvýše 500 znaků." });
+    }
+
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), "vema-voice-sample-"));
+    const file = await synthesize(text, dir, voice);
+    const audio = await fs.readFile(file);
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Cache-Control", "no-store");
+    res.send(audio);
+  } catch (err) {
+    next(err);
+  } finally {
+    if (dir) await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+});
+
 app.get("/api/content", async (req, res, next) => {
   try {
     res.json(await getContent());
@@ -69,7 +97,10 @@ app.patch("/api/topics/:id", requireAdmin, async (req, res, next) => {
     const content = structuredClone(await getContent());
     const topic = content.topics.find((t) => t.id === req.params.id);
     if (!topic) return res.status(404).json({ error: "Téma nenalezeno." });
-    Object.assign(topic, req.body || {});
+    const { partId, ...patch } = req.body || {};
+    const target = !partId || partId === "main" ? topic : topic.parts?.find(p => p.id === partId);
+    if (!target) return res.status(404).json({ error: "Část modulu nenalezena." });
+    Object.assign(target, patch);
     const updated = await saveContent(content);
     res.json(updated);
   } catch (err) {
@@ -126,7 +157,8 @@ app.post("/api/video", async (req, res, next) => {
     };
     jobs.set(id, job);
 
-    const onProgress = (progress, step) => {
+    const onProgress = (progress, step, detail) => {
+      Object.assign(job, detail);
       job.progress = Math.max(0, Math.min(100, progress));
       job.step = step;
       job.log.push(step);
@@ -190,7 +222,7 @@ app.use((req, res, next) => {
 app.use((err, req, res, next) => {
   console.error(err);
   if (res.headersSent) return next(err);
-  res.status(500).json({ error: err.message || "Neočekávaná chyba serveru." });
+  res.status(err.statusCode || err.status || 500).json({ error: err.message || "Neočekávaná chyba serveru." });
 });
 
 // Úklid starých dočasných úloh (starší než 6 hodin), aby output nerostl donekonečna.

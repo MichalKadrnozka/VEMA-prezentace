@@ -1,18 +1,23 @@
 export type Category = { id: string; name: string; color: string };
 
-export type Topic = {
+export type Bullet = string | { text: string; level: number };
+export type TopicPart = {
   id: string;
+  partLabel?: string;
+  sourceSlide?: number;
+  subtitle?: string;
+  description?: string;
+  bullets: Bullet[];
+  narration?: string;
+  images?: number[];
+};
+
+export type Topic = TopicPart & {
   categoryId: string;
   title: string;
-  subtitle?: string;
-  wheelLabel?: string;
   code?: string;
-  description?: string;
-  bullets: string[];
-  narration?: string;
-  badge?: string;
-  sectors?: string[];
   enabled?: boolean;
+  parts?: TopicPart[];
 };
 
 export type Reference = {
@@ -41,12 +46,12 @@ export type Content = {
     name: string;
     tagline: string;
     footer: string;
-    confidentialityLabel: string;
     logo: string;
     logoWhite: string;
   };
   company: {
-    eyebrow: string;
+    divisions?: string[];
+    industries?: string[];
     title: string;
     paragraphs: string[];
     stats: { value: string; label: string }[];
@@ -69,12 +74,15 @@ export type Role = "user" | "admin";
 
 export type BuilderCfg = {
   customer: string;
-  sector: string;
+  referenceIds: string[];
+  partIds: Record<string, string[]>;
+  validUntil: string;
+  voice: string;
   salespersonId: string;
   presentationTitle: string;
   topicIds: string[];
   includeCompany: boolean;
-  includeReferences: boolean;
+  includeOverview: boolean;
   includeSummary: boolean;
   includeContact: boolean;
   excelUrl: string;
@@ -82,40 +90,19 @@ export type BuilderCfg = {
   date: string;
 };
 
-export type DeckSlide = {
-  id: string;
-  type: "cover" | "overview" | "company" | "topic" | "references" | "summary" | "contact";
-  page?: number;
-  title?: string;
-  subtitle?: string;
-  eyebrow?: string;
-  confidentiality?: string;
-  narration?: string;
-  [key: string]: unknown;
-};
-
 export type VideoJob = {
   id: string;
   status: "queued" | "running" | "done" | "error";
+  phase?: "prepare" | "convert" | "render" | "merge" | "done";
+  count?: number;
+  current?: number;
+  completed?: number;
+  title?: string;
+  size?: number;
   progress: number;
   step: string;
   log: string[];
   error?: string;
   url?: string;
   duration?: number;
-};
-
-export const EMPTY_CFG: BuilderCfg = {
-  customer: "",
-  sector: "verejna-sprava",
-  salespersonId: "vema",
-  presentationTitle: "",
-  topicIds: [],
-  includeCompany: true,
-  includeReferences: true,
-  includeSummary: true,
-  includeContact: true,
-  excelUrl: "",
-  note: "",
-  date: new Date().toISOString().slice(0, 10),
 };

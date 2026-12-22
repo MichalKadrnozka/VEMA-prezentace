@@ -1,13 +1,16 @@
 {
-  "name": "vema-presenter-poc",
+  "name": "vema-presenter",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Vema prezentér – konfigurátor obchodních nabídek, export PPTX a namluveného MP4",
+  "description": "Vema prezentér – tvorba a export obchodních prezentací",
   "scripts": {
     "dev": "concurrently -k -n api,web -c cyan,magenta \"node --watch server/index.js\" \"vite\"",
+    "dev:api": "node --watch server/index.js",
+    "dev:web": "vite",
     "build": "vite build",
     "start": "node server/index.js",
+    "test": "node --test",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

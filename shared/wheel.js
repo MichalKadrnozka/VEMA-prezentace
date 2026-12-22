@@ -36,28 +36,142 @@ export function segmentGeometry(index, count, gapDeg = 1.6) {
   ].join(" ");
 
   const mid = (start + end) / 2;
-  const labelRadius = (R_INNER + R_OUTER) / 2 + 10;
+  const labelRadius = (R_INNER + R_OUTER) / 2;
   const [lx, ly] = polar(labelRadius, mid);
   return { d, mid, start, end, labelX: lx, labelY: ly };
 }
 
-function splitLabel(text) {
-  const clean = String(text || "").trim();
-  if (clean.length <= 15) return [clean];
-  const words = clean.split(/\s+/);
-  if (words.length === 1) return [clean];
-  let best = [clean];
-  let bestDiff = Infinity;
-  for (let i = 1; i < words.length; i++) {
-    const a = words.slice(0, i).join(" ");
-    const b = words.slice(i).join(" ");
-    const diff = Math.abs(a.length - b.length);
-    if (diff < bestDiff) {
-      bestDiff = diff;
-      best = [a, b];
+function estimateTextWidth(text, fontSize) {
+  const narrow = new Set("ilíjI|!.,:;'");
+  const wide = new Set("mwMW@%&");
+  return [...text].reduce((width, char) => {
+    if (/\s/.test(char)) return width + fontSize * 0.3;
+    if (narrow.has(char)) return width + fontSize * 0.3;
+    if (wide.has(char)) return width + fontSize * 0.82;
+    if (/[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(char)) return width + fontSize * 0.66;
+    return width + fontSize * 0.54;
+  }, 0);
+}
+
+function splitLabel(text, fontSize, maxWidth, { breakLongWords = true } = {}) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [""];
+
+  const partitions = (remaining, linesLeft, output = []) => {
+    if (linesLeft === 1) {
+      const line = remaining.join(" ");
+      return [[...output, line]];
+    }
+    const results = [];
+    for (let count = 1; count <= remaining.length - (linesLeft - 1); count++) {
+      results.push(...partitions(
+        remaining.slice(count),
+        linesLeft - 1,
+        [...output, remaining.slice(0, count).join(" ")],
+      ));
+    }
+    return results;
+  };
+
+  const maxLines = Math.min(4, words.length);
+  for (let lineCount = 1; lineCount <= maxLines; lineCount++) {
+    const options = partitions(words, lineCount);
+    const fitting = options.filter((lines) => lines.every((line) => estimateTextWidth(line, fontSize) <= maxWidth));
+    if (fitting.length) {
+      fitting.sort((a, b) => {
+        const widthsA = a.map((line) => estimateTextWidth(line, fontSize));
+        const widthsB = b.map((line) => estimateTextWidth(line, fontSize));
+        const balanceA = Math.max(...widthsA) - Math.min(...widthsA);
+        const balanceB = Math.max(...widthsB) - Math.min(...widthsB);
+        return balanceA - balanceB;
+      });
+      return fitting[0];
     }
   }
-  return best;
+
+  if (!breakLongWords) return [];
+
+  // Keep even unusually long, unbroken category names inside the wedge.
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    if (estimateTextWidth(word, fontSize) <= maxWidth) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && estimateTextWidth(candidate, fontSize) > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+      continue;
+    }
+    if (line) lines.push(line);
+    const chars = [...word];
+    line = "";
+    for (const char of chars) {
+      if (line && estimateTextWidth(`${line}${char}`, fontSize) > maxWidth) {
+        lines.push(line);
+        line = char;
+      } else {
+        line += char;
+      }
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function safeLabelWidth({ mid, segmentStep, lineCount, fontSize, labelRadius }) {
+  const radians = (mid * Math.PI) / 180;
+  const radialInset = 18;
+  const radialClearance = Math.min(labelRadius - R_INNER, R_OUTER - labelRadius) - radialInset;
+  const halfSegment = (segmentStep - 1.6) / 2;
+  const angularClearance = labelRadius * Math.sin(Math.max(0, halfSegment - 4) * Math.PI / 180);
+  const blockHeight = fontSize * 1.1 * lineCount + fontSize * 0.65 + 16;
+  const halfHeight = blockHeight / 2;
+  const radialProjection = halfHeight * Math.abs(Math.sin(radians));
+  const angularProjection = halfHeight * Math.abs(Math.cos(radians));
+  const radialAxis = Math.abs(Math.cos(radians));
+  const tangentAxis = Math.abs(Math.sin(radians));
+  const radialHalfWidth = radialAxis > 0.001
+    ? (radialClearance - radialProjection) / radialAxis
+    : Infinity;
+  const angularHalfWidth = tangentAxis > 0.001
+    ? (angularClearance - angularProjection) / tangentAxis
+    : Infinity;
+  return Math.max(0, 2 * Math.min(radialHalfWidth, angularHalfWidth));
+}
+
+function fitCategoryLabel(label, { mid, segmentStep, baseFontSize, labelRadius }) {
+  const words = String(label).trim().split(/\s+/).filter(Boolean);
+  const maxLines = Math.max(1, Math.min(4, words.length));
+  const minFontSize = baseFontSize * 0.3;
+
+  for (let fontSize = baseFontSize; fontSize >= minFontSize; fontSize -= 0.25) {
+    for (let lineCount = 1; lineCount <= maxLines; lineCount++) {
+      const maxWidth = safeLabelWidth({
+        mid,
+        segmentStep,
+        lineCount,
+        fontSize,
+        labelRadius,
+      });
+      const lines = splitLabel(label, fontSize, maxWidth, { breakLongWords: false });
+      if (lines.length && lines.length <= lineCount && lines.every((line) => estimateTextWidth(line, fontSize) <= maxWidth)) {
+        return { fontSize, lines };
+      }
+    }
+  }
+
+  const fontSize = minFontSize;
+  const maxWidth = safeLabelWidth({
+    mid,
+    segmentStep,
+    lineCount: maxLines,
+    fontSize,
+    labelRadius,
+  });
+  return { fontSize, lines: splitLabel(label, fontSize, maxWidth) };
 }
 
 export function categoryCounts(categories, topics, selectedIds = []) {
@@ -83,6 +197,7 @@ export function categoryCounts(categories, topics, selectedIds = []) {
  *   selectedIds?: string[],
  *   currentCategoryId?: string|null,
  *   size?: number,
+ *   fontScale?: number,
  *   interactive?: boolean,
  *   centerTitle?: string,
  *   ariaLabel?: string
@@ -95,6 +210,7 @@ export function categoryWheelSVG(options = {}) {
     selectedIds = [],
     currentCategoryId = null,
     size = 720,
+    fontScale = 1,
     interactive = false,
     centerTitle = "Vema",
     ariaLabel = "Kolo oblastí Vema",
@@ -105,6 +221,21 @@ export function categoryWheelSVG(options = {}) {
   const totalModules = stats.reduce((sum, c) => sum + c.total, 0);
   const focusMode = Boolean(currentCategoryId);
   const count = Math.max(stats.length, 1);
+  const segmentStep = 360 / count;
+  const labelRadius = (R_INNER + R_OUTER) / 2;
+  const labelLayouts = stats.map((cat, index) => {
+    const geo = segmentGeometry(index, count);
+    return fitCategoryLabel(cat.wheelLabel || cat.name, {
+      mid: geo.mid,
+      segmentStep,
+      baseFontSize: 34 * fontScale,
+      labelRadius,
+    });
+  });
+  const wheelLabelCeiling = labelLayouts.reduce(
+    (smallest, layout) => Math.min(smallest, layout.fontSize),
+    34 * fontScale,
+  ) * 1.25;
 
   const segs = stats
     .map((cat, index) => {
@@ -134,15 +265,22 @@ export function categoryWheelSVG(options = {}) {
         weight = 700;
       }
 
-      const lines = splitLabel(cat.name);
-      const fontSize = lines.some((l) => l.length > 13) ? 15 : 16.5;
-      const lineHeight = fontSize * 1.16;
-      const startY = -(((lines.length - 1) * lineHeight) / 2) - 8;
+      const label = cat.wheelLabel || cat.name;
+      const fittedLabel = labelLayouts[index];
+      const labelFontSize = Math.min(fittedLabel.fontSize, wheelLabelCeiling);
+      const countFontSize = Math.max(15 * fontScale, labelFontSize * 0.6);
+      const annulusHeight = R_OUTER - R_INNER;
+      const { lines } = fittedLabel;
+      const maxTextHeight = annulusHeight * 0.86 - countFontSize - 14;
+      const adjustedFontSize = Math.min(labelFontSize, maxTextHeight / (lines.length * 1.1));
+      const adjustedLineHeight = adjustedFontSize * 1.1;
+      const lineSpan = (lines.length - 1) * adjustedLineHeight;
+      const startY = -(lineSpan / 2) - 7;
 
       const text = lines
         .map(
           (line, i) =>
-            `<tspan x="0" dy="${i === 0 ? startY : lineHeight}">${esc(line)}</tspan>`,
+            `<tspan x="0" dy="${i === 0 ? startY : adjustedLineHeight}">${esc(line)}</tspan>`,
         )
         .join("");
 
@@ -154,19 +292,18 @@ export function categoryWheelSVG(options = {}) {
           <path d="${geo.d}" fill="${fill}" stroke="#FFFFFF" stroke-width="2" />
           <text transform="translate(${geo.labelX.toFixed(2)} ${geo.labelY.toFixed(2)})"
                 text-anchor="middle" dominant-baseline="middle"
-                font-family="Arial, Liberation Sans, sans-serif" font-size="${fontSize}"
+                font-family="Arial, Liberation Sans, sans-serif" font-size="${adjustedFontSize}"
                 font-weight="${weight}" fill="${textColor}"
                 style="pointer-events:none;user-select:none">${text}</text>
-          <text x="${geo.labelX.toFixed(2)}" y="${(geo.labelY + lineHeight * (lines.length - 1) / 2 + 18).toFixed(2)}"
+          <text x="${geo.labelX.toFixed(2)}" y="${(geo.labelY + lineSpan / 2 + adjustedLineHeight / 2 + countFontSize / 2 + 4).toFixed(2)}"
                 text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif"
-                font-size="11.5" font-weight="600" fill="${countColor}"
+                font-size="${countFontSize}" font-weight="600" fill="${countColor}"
                 style="pointer-events:none;user-select:none">${esc(countLabel)}</text>
         </g>`;
     })
     .join("");
 
   const subtitle = `${selectedModules} z ${totalModules} modulů`;
-  const hint = focusMode ? "VYBRANÁ OBLAST" : "KLIKNĚTE DO KOLA";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" width="${size}" height="${size}" role="img" aria-label="${esc(ariaLabel)}" class="vema-wheel">
     <style>
@@ -178,8 +315,7 @@ export function categoryWheelSVG(options = {}) {
     <circle cx="${CX}" cy="${CY}" r="${R_OUTER + 4}" fill="#FFFFFF" opacity="0.55" />
     <g>${segs}</g>
     <circle cx="${CX}" cy="${CY}" r="${R_INNER - 4}" fill="#FFFFFF" stroke="#E3EBF4" stroke-width="1.5" />
-    <text x="${CX}" y="${CY - 12}" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="40" font-weight="700" fill="${THEME.navy}">${esc(centerTitle)}</text>
-    <text x="${CX}" y="${CY + 30}" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="16" fill="${THEME.muted}">${esc(subtitle)}</text>
-    <text x="${CX}" y="${CY + 60}" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="10.5" letter-spacing="1.4" fill="#93A4B5">${esc(hint)}</text>
+    <text x="${CX}" y="${CY - 12}" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="${40 * fontScale}" font-weight="700" fill="${THEME.navy}">${esc(centerTitle)}</text>
+    <text x="${CX}" y="${CY + 32}" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="${22 * fontScale}" fill="${THEME.muted}">${esc(subtitle)}</text>
   </svg>`;
 }

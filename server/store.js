@@ -15,9 +15,20 @@ export const OUTPUT_DIR = process.env.OUTPUT_DIR
 
 let cache = null;
 
+// Normalize the old, flagged draft on external volumes and restored backups.
+// Keep unrelated edits, including any subsequently corrected figures.
+function normalizeLibrary(content) {
+  const company = content?.company;
+  if (company?.reviewNote?.startsWith("V knihovně je obrat 500 mil. Kč, v předloze 248 mil. Kč.")) {
+    company.bullets = company.bullets.map(row => row === "Roční obrat | 500 mil. Kč" ? "Roční obrat | 248 mil. Kč" : row);
+    delete company.reviewNote;
+  }
+  return content;
+}
+
 async function readJson(file) {
   const raw = await fs.readFile(file, "utf8");
-  return JSON.parse(raw);
+  return normalizeLibrary(JSON.parse(raw));
 }
 
 export async function getContent() {
@@ -26,7 +37,7 @@ export async function getContent() {
     cache = await readJson(DATA_FILE);
   } catch (err) {
     if (err.code !== "ENOENT") throw err;
-    // První spuštění s prázdným perzistentním diskem – nasypeme demo obsah.
+    // První spuštění s prázdným datovým adresářem – načteme výchozí knihovnu.
     await fs.mkdir(DATA_DIR, { recursive: true });
     cache = await readJson(SEED_FILE);
     await fs.writeFile(DATA_FILE, JSON.stringify(cache, null, 2), "utf8");
@@ -54,6 +65,7 @@ function assertShape(content) {
 
 export async function saveContent(next) {
   assertShape(next);
+  normalizeLibrary(next);
   const current = await getContent();
   const updated = {
     ...next,

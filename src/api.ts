@@ -111,12 +111,32 @@ export async function fetchVoices(): Promise<Voice[]> {
   return (await json<{ voices: Voice[] }>(await fetch("/api/voices"))).voices;
 }
 
-export function voiceSampleUrl(id: string) {
-  return `/api/voices/sample?voice=${encodeURIComponent(id)}`;
+export async function generateVoiceSample(voice: string, text: string): Promise<Blob> {
+  const res = await fetch("/api/voices/sample", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ voice, text }),
+  });
+  checkAuth(res);
+  if (!res.ok) {
+    let msg = "Ukázku hlasu se nepodařilo vytvořit.";
+    try {
+      msg = (await res.json()).error || msg;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(msg);
+  }
+  return res.blob();
 }
 
 export async function getVideo(id: string): Promise<VideoJob> {
-  return json<VideoJob>(await fetch(`/api/video/${id}`));
+  const response = await fetch(`/api/video/${id}`);
+  if (response.status === 404) return {
+    id, status: "error", error: "Úloha už není na serveru. Spusťte tvorbu videa znovu.",
+    progress: 0, step: "", log: [],
+  };
+  return json<VideoJob>(response);
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

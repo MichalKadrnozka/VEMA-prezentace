@@ -1,364 +1,745 @@
 {
   "meta": {
-    "version": 1,
-    "updatedAt": "2026-11-17T17:55:31.696Z",
-    "note": "Obsah vychází z prezentace Seyfor Vema v1.4 a z dokumentu Nabídka VZOR. ODZ a JMHZ doplněny podle zadání. Ceny jsou vedeny mimo moduly, v samostatné cenové nabídce."
+    "version": 2,
+    "updatedAt": "2026-12-22T11:14:00.000Z",
+    "note": "Seyfor Vema v1.4, snímky 12–51. Osm doplňků ze starší knihovny bez samostatné kapitoly je vypnuto. Roční obrat podle snímku 5 předlohy v1.4 bez uvedení roku."
   },
   "brand": {
     "name": "Vema",
     "tagline": "HR systém pro personální a mzdové procesy",
-    "footer": "Vema · personální a mzdové systémy",
-    "confidentialityLabel": "Neveřejné",
+    "footer": "",
     "logo": "/brand/vema-logo.png",
     "logoWhite": "/brand/vema-logo-white.png"
   },
   "company": {
-    "eyebrow": "O společnosti",
-    "title": "Vema – více než 30 let pro personální a mzdové procesy",
+    "title": "Historie společnosti Seyfor",
     "paragraphs": [
-      "Vema je součástí skupiny Seyfor, která vznikla spojením předních IT firem působících v sedmi evropských zemích. Na trhu s personálními a mzdovými systémy působíme od roku 1990.",
-      "V rámci skupiny tvoříme divizi Payroll and Human Resources. Pobočky máme v Brně, Praze, Ostravě, Českých Budějovicích, Bratislavě a Banské Bystrici.",
-      "Specializujeme se na českou a slovenskou legislativu a komplexní pokrytí personálních procesů. Naše řešení používá přes 8 200 zákazníků, z toho 2 500 v cloudu, a měsíčně zpracováváme více než 700 000 mezd."
+      "Vyvíjíme software, se kterým zákazníci zvládají rutinní agendu i legislativní povinnosti. Naše produkty šetří čas i peníze živnostníkům, firmám i veřejným institucím."
     ],
     "timeline": [
       {
-        "year": "1990",
-        "text": "Vznik značky Vema a prvních personálních systémů"
+        "year": "2014",
+        "text": "Vznik společnosti Solitea, a.s."
       },
       {
-        "year": "2014",
-        "text": "Vznik společnosti Solitea a začátek akviziční činnosti"
+        "year": "2014–2020",
+        "text": "Akviziční činnost společnosti Solitea, a.s."
       },
       {
         "year": "2020",
-        "text": "Fúze získaných firem do společnosti Solitea"
+        "text": "Fúze získaných firem do společnosti Solitea, a.s."
       },
       {
         "year": "2022",
-        "text": "Změna názvu skupiny na Seyfor"
+        "text": "Změna názvu společnosti na Seyfor, a.s."
       }
     ],
     "stats": [
       {
-        "value": "1990",
-        "label": "na trhu od roku"
+        "value": "Na trhu od roku",
+        "label": "1990"
       },
       {
-        "value": "8 200+",
-        "label": "zákazníků v ČR a SR"
+        "value": "Česká a slovenská",
+        "label": "legislativa"
       },
       {
-        "value": "700 000",
-        "label": "mezd měsíčně"
+        "value": "V součtu",
+        "label": "8 200 zákazníků"
       },
       {
-        "value": "130",
-        "label": "zaměstnanců"
+        "value": "Z toho",
+        "label": "2 500 zákazníků v cloudu"
+      },
+      {
+        "value": "Více než",
+        "label": "700 000 mezd měsíčně"
       }
     ],
     "bullets": [
-      "Česká a slovenská legislativa",
-      "2 500 zákazníků v cloudu",
-      "248 mil. Kč roční obrat",
-      "22 prodejních a konzultačních partnerů"
+      "Centrála a pobočky | ČR – Brno, Praha, Ostrava, České Budějovice. SR – Bratislava, Banská Bystrica.",
+      "Personální kapacity | 130 zaměstnanců",
+      "Roční obrat | 248 mil. Kč",
+      "Partnerská síť | 22 prodejních a konzultačních partnerů"
+    ],
+    "divisions": [
+      "Small Business | Informační systémy pro malé firmy",
+      "Midsize Business | Informační systémy pro střední firmy",
+      "Enterprise & Public | Informační systémy pro velké firmy a veřejný sektor",
+      "Payroll and Human Resources | Informační systémy pro zpracování mezd a personalistiku"
+    ],
+    "industries": [
+      "Státní a veřejná správa | Úřad vlády, kancelář prezidenta, ministerstva, kraje, magistráty, města a obce.",
+      "Zdravotnictví | Fakultní, krajské, okresní a městské nemocnice, specializované ústavy, hygiena, zdravotní pojišťovny.",
+      "Školství | Univerzity, střední školy a gymnázia, základní školy a mateřské školy.",
+      "Komerční firmy | Výroba, obchod a služby."
     ]
   },
   "categories": [
     {
       "id": "mzdy",
-      "name": "Mzdy a docházka",
-      "color": "#1665D8"
-    },
-    {
-      "id": "personalistika",
-      "name": "Personální procesy",
-      "color": "#0E9F6E"
-    },
-    {
-      "id": "nastup",
-      "name": "Nástup a výstup",
-      "color": "#7B4DFF"
-    },
-    {
-      "id": "rozvoj",
-      "name": "Rozvoj a odměny",
-      "color": "#F59E0B"
+      "name": "Mzdy",
+      "color": "#4100C4"
     },
     {
       "id": "doplnkove",
-      "name": "Doplňkové moduly",
-      "color": "#D9435F"
+      "name": "Doplňkové moduly k mzdám",
+      "color": "#7846DB"
     },
     {
-      "id": "technologie",
-      "name": "Technologie a integrace",
-      "color": "#0EA5B7"
+      "id": "personalistika",
+      "name": "Personalistika",
+      "color": "#023444"
     }
   ],
   "topics": [
     {
       "id": "mzdy",
       "categoryId": "mzdy",
-      "title": "Mzdy a platová agenda",
-      "subtitle": "Komplexní výpočet a zpracování mezd i platů",
-      "description": "Kompletní mzdová a platová agenda včetně legislativních vazeb, souběžných pracovních vztahů, zpětných přepočtů a výstupů pro banky, pojišťovny i kontrolní orgány.",
+      "title": "Mzdy",
+      "sourceSlide": 12,
       "bullets": [
         "Komplexní výpočet a zpracování mezd/platů",
         "Více souběžných pracovněprávních vztahů",
-        "Platná legislativa v časové řadě, zpětné přepočty až 12 měsíců",
-        "Hromadné pořizování dat a elektronické výstupy",
-        "Podklady pro ZP, SSZ, ISP, FÚ a komunikace s bankami"
+        "Platná legislativa v časové řadě",
+        "Zpětné přepočty do hloubky 12 měsíců",
+        "Uživatelské nastavení parametrů zpracování"
       ],
-      "narration": "Modul Mzdy zajišťuje kompletní výpočet a zpracování mezd i platů. Pokrývá souběžné pracovní vztahy, legislativu v časové řadě a zpětné přepočty až dvanáct měsíců. Výstupy jsou připravené pro banky, pojišťovny i kontrolní orgány.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "dochazka",
-      "categoryId": "mzdy",
-      "title": "Docházka",
-      "subtitle": "Evidence průchodů a pracovní doby",
-      "description": "Snímání průchodů z terminálů, webové i mobilní aplikace, zpracování pevné i pružné pracovní doby a předání podkladů do mezd.",
-      "bullets": [
-        "Terminály, webová a mobilní aplikace",
-        "Evidence přestávek a důvodů průchodu",
-        "Pevná i všechny formy pružné pracovní doby",
-        "Docházková karta s denními a měsíčními výkazy",
-        "Saldo pracovní doby a návaznost na mzdy"
-      ],
-      "narration": "Docházka sbírá průchody z hardwarových terminálů, webu i mobilní aplikace. Zpracovává přestávky, pevnou i pružnou pracovní dobu a vytváří docházkovou kartu s měsíčními výkazy. Schválená data vstupují přímo do mezd.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
+      "narration": "Vema počítá mzdy i platy a zohledňuje souběžné pracovní vztahy. Při opravách můžete přepočítat mzdy až dvanáct měsíců zpětně.",
+      "enabled": true,
+      "partLabel": "Výpočet mezd",
+      "parts": [
+        {
+          "id": "vystupy",
+          "partLabel": "Pořizování dat a výstupy",
+          "sourceSlide": 13,
+          "bullets": [
+            "Hromadné pořizování dat",
+            "Všechny výstupy elektronicky",
+            "Podklady pro kontrolní orgány (ZP, SSZ, ISP, FÚ)",
+            "Platové postupy, státní/rezortní statistické výkazy"
+          ],
+          "narration": "Data můžete zadávat hromadně. Výstupy pro kontrolní orgány i statistické výkazy získáte elektronicky."
+        },
+        {
+          "id": "banky",
+          "partLabel": "Banky a pojišťovny",
+          "sourceSlide": 14,
+          "bullets": [
+            "Převodní příkazy do banky nebo spořitelny",
+            "Komunikace s penzijními fondy",
+            "Poštovní poukázky",
+            "Komunikace se zdravotními pojišťovnami"
+          ],
+          "narration": "Ze zpracovaných mezd připravíte převodní příkazy a podklady pro komunikaci s pojišťovnami a penzijními fondy."
+        },
+        {
+          "id": "vazby",
+          "partLabel": "Napojení na další systémy",
+          "sourceSlide": 14,
+          "bullets": [
+            "Evidenční listy důchodového pojištění a registr nemocenského pojištění",
+            "Informační systém o platech, eNeschopenka a Trexima",
+            "Výstupy do účetnictví",
+            "Stravovací a docházkové systémy",
+            "Podpora adresářových služeb (AD, LDAP, ADFS)"
+          ],
+          "narration": "Mzdová agenda navazuje na účetnictví, docházkové a stravovací systémy. Podporuje také připojení k adresářovým službám."
+        }
+      ]
     },
     {
       "id": "planovani",
-      "categoryId": "mzdy",
-      "title": "Plánování nepřítomnosti a směn",
-      "subtitle": "Dovolená, směny a fond pracovní doby pod kontrolou",
-      "description": "Webové žádanky o nepřítomnost s on-line schvalováním, přehled nároku dovolené a dlouhodobý i operativní plán směn.",
+      "categoryId": "doplnkove",
+      "title": "Plánování nepřítomnosti",
+      "sourceSlide": 15,
       "bullets": [
-        "Žádanky o nepřítomnost přes web a on-line schvalování",
-        "Přehled dovolené a hlídání nároku zaměstnance",
-        "Dlouhodobý i operativní plán směn",
-        "Definice směn, pohotovostí a rozvržení dne",
-        "Porovnání plánu s fondem pracovní doby"
+        "Žádanky o nepřítomnost",
+        "Přístup přes webový formulář",
+        "On-line schvalování žádanek",
+        "Přehled dovolené",
+        "Hlídá se nárok zaměstnance"
       ],
-      "narration": "Plánování nepřítomnosti a směn pokrývá žádanky o dovolenou, jejich on-line schvalování i hlídání nároku. Umožňuje vytvářet dlouhodobé i operativní plány směn, definovat pohotovosti a porovnávat plán s fondem pracovní doby.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
+      "narration": "Zaměstnanci podávají žádanky o nepřítomnost přes webový formulář. Vedoucí je schvalují online. Vema hlídá nárok zaměstnance a zobrazuje přehled dovolené.",
       "enabled": true
     },
     {
-      "id": "naklady",
-      "categoryId": "mzdy",
-      "title": "Plánování osobních nákladů",
-      "subtitle": "Plán mezd a rozpočtu v několika variantách",
-      "description": "Nástroj pro plánování mzdových prostředků, modelování variant a porovnání plánu se skutečností. Vychází z tarifů, příplatků i dat ze systemizace.",
+      "id": "smeny",
+      "categoryId": "doplnkove",
+      "title": "Plánování směn",
+      "sourceSlide": 16,
       "bullets": [
-        "Plán mzdových prostředků na další období",
-        "Vychází z tarifů, příplatků a skutečnosti",
-        "Plánování po útvarech a systemizovaných místech",
-        "Modelování variant a dopadů mzdových úprav",
-        "Porovnání plánu se skutečností a reporting"
+        "Dlouhodobý i operativní plán",
+        "Plánování nepřítomnosti",
+        "Definice směn, pohotovostí a rozvržení dne",
+        "Plán nasazení týmů určitých profesí",
+        "Porovnání plánu s fondem pracovní doby"
       ],
-      "narration": "Plánování osobních nákladů umožňuje sestavit rozpočet mezd v několika variantách. Zohledňuje tarify, příplatky, benefity i systemizaci míst. Výsledný plán lze porovnat se skutečností a použít jako podklad pro finanční rozpočet organizace.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
+      "narration": "V dlouhodobých i operativních plánech můžete rozvrhnout směny a pohotovosti a porovnat plán s fondem pracovní doby.",
+      "enabled": true,
+      "partLabel": "Sestavení plánu",
+      "parts": [
+        {
+          "id": "kontrola",
+          "partLabel": "Kopírování a kontrola plánu",
+          "sourceSlide": 17,
+          "bullets": [
+            "Možnost vytvořit plán směn kopií jiného plánu",
+            "Vyhodnocení plánu směn vůči zákonným podmínkám",
+            "Sdílí data s jinými aplikacemi Vema",
+            "Plně webová aplikace"
+          ],
+          "narration": "Nový plán můžete vytvořit kopií předchozího. Vema ho zkontroluje vůči zákonným podmínkám a sdílí data s ostatními aplikacemi."
+        }
+      ]
+    },
+    {
+      "id": "naklady",
+      "categoryId": "doplnkove",
+      "title": "Plánování osobních nákladů",
+      "sourceSlide": 18,
+      "bullets": [
+        "Výpočet plánu mzdových prostředků na příští rok",
+        "Vychází z tarifů a příplatků, další výpočty skriptem",
+        "Plánuje se po útvarech, volná místa dle aplikace Systemizace",
+        "Lze modelovat různé varianty plánů",
+        "Lze volitelně rozšířit o portálovou nadstavbu pro vedoucí pracovníky",
+        "Lze porovnávat plán se skutečností"
       ],
+      "narration": "Vema sestaví plán mzdových prostředků podle útvarů. Vychází z tarifů a příplatků a zohledňuje volná místa ze systemizace. Můžete modelovat různé varianty a porovnat je se skutečností.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 19,
+          "images": [
+            50,
+            51
+          ],
+          "bullets": [],
+          "narration": "V přehledu osobních nákladů můžete porovnat plánované částky se skutečností."
+        }
+      ]
+    },
+    {
+      "id": "dochazka",
+      "categoryId": "doplnkove",
+      "title": "Docházka",
+      "sourceSlide": 20,
+      "bullets": [
+        "Snímání průchodů (terminál, webová aplikace, mobilní aplikace)",
+        "Evidence a zpracování průchodů",
+        "Docházková karta s denními a měsíčními výkazy",
+        "Evidence přestávek na jídlo a oddech",
+        "Zpracování pevné i všech forem pružné pracovní doby"
+      ],
+      "narration": "Docházka zaznamenává průchody přes terminál, web nebo mobilní aplikaci. Eviduje také přestávky. Na docházkové kartě najdete denní i měsíční výkazy pro pevnou i pružnou pracovní dobu.",
       "enabled": true
     },
     {
       "id": "cesty",
-      "categoryId": "mzdy",
+      "categoryId": "doplnkove",
       "title": "Cestovní příkazy",
-      "subtitle": "Tuzemské i zahraniční pracovní cesty",
-      "description": "Kompletní zpracování cestovních příkazů od pořízení přes schvalování až po vyúčtování a proplacení náhrad.",
+      "sourceSlide": 21,
       "bullets": [
-        "Tuzemské i zahraniční pracovní cesty",
-        "Webový formulář a vícestupňové schvalování",
-        "Knihy jízd a výpočet cestovních náhrad",
-        "Proplacení náhrad ve mzdě",
+        "Evidence tuzemských i zahraničních pracovních cest",
+        "Přístup přes webový formulář",
+        "On-line schvalování služebních cest",
+        "Knihy jízd",
+        "Možnost proplacení náhrad ve mzdě",
         "Podklady pro silniční daň"
       ],
       "narration": "Cestovní příkazy řeší celý proces pracovních cest od pořízení přes schválení až po vyúčtování. Obsahují knihy jízd, výpočet náhrad a možnost proplatit náhrady přímo ve mzdě. Data jsou připravená i pro silniční daň.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
       "enabled": true
     },
     {
       "id": "stravne",
-      "categoryId": "mzdy",
+      "categoryId": "doplnkove",
       "title": "Stravné",
-      "subtitle": "Stravenky a stravovací karty",
-      "description": "Evidence pořízených a vydaných stravenek, čerpání podle nároku a přehled pohybů na skladu i na stravovacích kartách.",
+      "sourceSlide": 22,
       "bullets": [
-        "Evidence pořízených a vydaných stravenek",
-        "Čerpání podle nároku za odpracovanou dobu",
-        "Přehled stravovacích karet a pohybů skladu",
-        "Ruční plnění i přenos z docházky",
-        "Návaznost na mzdy a benefity"
+        "Evidence pořízených stravenek v organizaci",
+        "Evidence výdejů stravenek zaměstnancům",
+        "Evidence čerpání při vzniklém nároku za odpracovanou dobu",
+        "Přehled vydaných a nárokovaných stravenek z pohledu jednotlivých osob (stravovací karty)",
+        "Evidence stravenek na skladu, přehled pořizovaných a vydaných stravenek (pohyby stravenek)"
       ],
-      "narration": "Modul Stravné eviduje stravenky od pořízení přes výdej až po čerpání. Nárok se může plnit ručně nebo se přenáší z docházky. Přehledy ukazují stav stravovacích karet i pohyby na skladu.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "dokumenty",
-      "categoryId": "mzdy",
-      "title": "Dokumenty a potvrzení",
-      "subtitle": "Elektronické předávání dokumentů oběma směry",
-      "description": "Generování dokumentů z dat mezd, elektronický podpis, hromadné předání i potvrzení převzetí zaměstnancem.",
-      "bullets": [
-        "Elektronické předávání dokumentů a potvrzení",
-        "Generování dokumentů přímo z dat mezd",
-        "Elektronický podpis a hromadné zpracování",
-        "ELDP, potvrzení o příjmech, roční zúčtování",
-        "Notifikace e-mailem a evidence převzetí"
-      ],
-      "narration": "Dokumenty a potvrzení umožňují elektronické předávání dokumentů mezi zaměstnavatelem a zaměstnancem. Dokumenty se generují z dat mezd, lze je opatřit elektronickým podpisem a předávat hromadně. Typicky jde o evidenční listy důchodového pojištění nebo potvrzení o příjmech.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "prohlaseni",
-      "categoryId": "mzdy",
-      "title": "Prohlášení poplatníka DPFO",
-      "subtitle": "Formulář vyplněný a odsouhlasený na portálu",
-      "description": "Předvyplnění interaktivního formuláře MFin 5457, odsouhlasení zaměstnancem a uložení souhlasu s váhou podpisu.",
-      "bullets": [
-        "Předvyplnění formuláře MFin 5457",
-        "Odsouhlasení zaměstnancem na portálu",
-        "Souhlas má z pohledu legislativy váhu podpisu",
-        "Hromadný tisk sestavy pro mzdovou účtárnu",
-        "Volitelně žádost o roční zúčtování"
-      ],
-      "narration": "Prohlášení poplatníka DPFO připraví interaktivní formulář, který zaměstnanec na portálu zkontroluje a odsouhlasí. Souhlas se uloží s časem a má váhu podpisu. Mzdová účtárna navíc získává sestavu pro hromadný tisk.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "zmena-udaju",
-      "categoryId": "mzdy",
-      "title": "Změna osobních údajů",
-      "subtitle": "Bezkontaktní oznámení změn zaměstnancem",
-      "description": "Zaměstnanec odešle oznámení změny včetně příloh, mzdová účetní jej ověří a schválí. Data se uloží automaticky.",
-      "bullets": [
-        "Bezkontaktní oznámení změn osobních údajů",
-        "Přílohy a verifikace mzdovou účetní",
-        "Adresa, bankovní účet, zdravotní pojišťovna, děti",
-        "Změna příjmení, občanského průkazu, pasu, důchodu, ZTP",
-        "Automatické uložení schválených změn do databáze"
-      ],
-      "narration": "Zaměstnanec může přes portál oznámit změnu osobních údajů a přiložit potřebné dokumenty. Mzdová účetní změnu ověří, případně si vyžádá doplnění, a schválená data se automaticky uloží. Pokrývá adresu, účet, pojišťovnu, děti i změnu příjmení nebo průkazu.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "mobilni-vylistek",
-      "categoryId": "mzdy",
-      "title": "Mobilní výplatní lístek",
-      "subtitle": "Výplatní lístek v mobilu i šifrovaném PDF",
-      "description": "Odesílání výplatních lístků do mobilní aplikace pro iOS a Android nebo jako šifrované PDF do e-mailu.",
-      "bullets": [
-        "Výplatní lístek v mobilní aplikaci",
-        "Šifrované PDF do e-mailové schránky",
-        "Historie a synchronizace přes cloud",
-        "iOS a Android",
-        "Ochrana citlivých dat a biometrika"
-      ],
-      "narration": "Mobilní výplatní lístek doručuje výplatu do mobilní aplikace nebo jako šifrované PDF e-mailem. Umožňuje ukládat historii, synchronizovat zařízení a porovnávat složky mzdy v čase. Citlivá data chrání šifrování a biometrika v zařízení.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
+      "narration": "Modul Stravné eviduje stravenky od pořízení přes výdej až po čerpání. V přehledu uvidíte stav stravovacích karet jednotlivých zaměstnanců i pohyby stravenek na skladu.",
       "enabled": true
     },
     {
       "id": "eneschopenka",
       "categoryId": "doplnkove",
       "title": "eNeschopenka",
-      "subtitle": "Automatické údaje o dočasné pracovní neschopnosti",
-      "description": "Napojení na službu DZDPN a ČSSZ přes VREP. Systém automaticky získává a eviduje informace o vzniku, trvání a ukončení DPN.",
+      "sourceSlide": 23,
       "bullets": [
-        "Automatizované získávání údajů o DPN",
-        "Komunikace přes DZDPN a VREP ČSSZ",
-        "Evidence podání a odpovědí",
-        "Přehled zaměstnanců v pracovní neschopnosti",
-        "e-podání hlášení při ukončení neschopnosti"
+        "Automatizované získávání údajů o DPN zaměstnanců prostřednictvím nové služby DZDPN",
+        "Požadavky jsou odesílány přes standardní rozhraní APEP (VREP) ČSSZ",
+        "Vrátí se (zašifrovaně) všechny vzniklé notifikace v daném časovém intervalu",
+        "Realizovaná podání i odpovědi jsou přehledně evidovány",
+        "K dispozici je přehled zaměstnanců v DPN a e-podání Hlášení zaměstnavatele při ukončení pracovní neschopnosti"
       ],
-      "narration": "eNeschopenka automaticky získává informace o dočasné pracovní neschopnosti zaměstnanců přes službu DZDPN. Všechna podání a odpovědi jsou evidované a data se ukládají do sociálních událostí. Součástí je i přehled zaměstnanců v neschopnosti a elektronické hlášení při jejím ukončení.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
+      "narration": "Vema získává údaje o dočasné pracovní neschopnosti zaměstnanců přes rozhraní České správy sociálního zabezpečení. Eviduje podání i odpovědi a připraví hlášení při ukončení pracovní neschopnosti.",
       "enabled": true
     },
     {
       "id": "insolvence",
       "categoryId": "doplnkove",
       "title": "Insolvenční rejstřík",
-      "subtitle": "Kontrola, zda je se zaměstnancem vedeno insolvenční řízení",
-      "description": "Ověření aktuálního stavu insolvenčního řízení u zaměstnanců a upozornění na nové nebo ukončené řízení.",
+      "sourceSlide": 24,
       "bullets": [
-        "Ověření insolvenčního řízení u zaměstnanců",
-        "Upozornění na nový záznam i ukončení řízení",
-        "Odkaz na detail řízení v rejstříku",
-        "Podpora rozhodnutí o dopadu na mzdy",
-        "Nutné připojení k internetu"
+        "Ověření, zda je se zaměstnanci vedeno insolvenční řízení",
+        "Zjišťuje pouze okamžité stavové informace, nesleduje průběh insolvenčního řízení",
+        "Upozorňuje na vznik nového záznamu i na ukončení insolvenčního řízení",
+        "Zda řízení ovlivní zpracování mezd, je nutné vyčíst přímo z Insolvenčního rejstříku",
+        "Pro fungování je nezbytné připojení k Internetu"
       ],
-      "narration": "Modul prověřuje, zda je se zaměstnancem vedeno insolvenční řízení. Upozorňuje na nové záznamy i na ukončení řízení a nabízí odkaz na detaily v rejstříku. O dopadu na zpracování mzdy však musí rozhodnout uživatel.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
+      "narration": "Modul kontroluje aktuální stav v insolvenčním rejstříku. Upozorní na nový záznam i na ukončení řízení. Podrobnosti k případnému dopadu na mzdu najdete přímo v rejstříku.",
       "enabled": true
+    },
+    {
+      "id": "prohlaseni",
+      "categoryId": "doplnkove",
+      "title": "Prohlášení poplatníka DPFO",
+      "sourceSlide": 25,
+      "bullets": [
+        "Webová aplikace",
+        "Umožňuje předvyplnění interaktivního formuláře (MFin 5457 - vzor č. 26)",
+        "Zaměstnanec data ve formuláři odsouhlasí stiskem tlačítka",
+        "Takto vyjádřený souhlas má z pohledu platné legislativy váhu podpisu",
+        "Zaměstnanec má odsouhlasený formulář přístupný k nahlédnutí"
+      ],
+      "narration": "Aplikace předvyplní interaktivní formulář prohlášení poplatníka. Zaměstnanec údaje zkontroluje a potvrdí tlačítkem. K odsouhlasenému formuláři se může kdykoliv vrátit.",
+      "enabled": true
+    },
+    {
+      "id": "zmena-udaju",
+      "categoryId": "doplnkove",
+      "title": "Změna osobních údajů",
+      "sourceSlide": 26,
+      "bullets": [
+        "Podporuje proces změny:",
+        {
+          "level": 1,
+          "text": "Adresy"
+        },
+        {
+          "level": 1,
+          "text": "Změna příjmení"
+        },
+        {
+          "level": 1,
+          "text": "Děti"
+        },
+        {
+          "level": 1,
+          "text": "Bankovní spojení"
+        },
+        {
+          "level": 1,
+          "text": "Zdravotní pojišťovny"
+        },
+        {
+          "level": 1,
+          "text": "Dosažené vzdělání"
+        },
+        {
+          "level": 1,
+          "text": "Přiznání důchodu"
+        },
+        {
+          "level": 1,
+          "text": "Získání průkazu ZTP"
+        },
+        {
+          "level": 1,
+          "text": "Změna občanského průkazu"
+        },
+        "Zaměstnanec požádá, mzdová účetní schválí",
+        "Notifikace formou e-mailů",
+        "Změna se uloží do databáze"
+      ],
+      "narration": "Zaměstnanec požádá o změnu osobních údajů, například adresy nebo bankovního spojení. Mzdová účetní ji schválí a změna se uloží do databáze. Obě strany dostávají upozornění e-mailem.",
+      "enabled": true
+    },
+    {
+      "id": "mobilni-vylistek",
+      "categoryId": "doplnkove",
+      "title": "Mobilní výplatní lístek",
+      "sourceSlide": 27,
+      "bullets": [
+        "Zasílání výplatních lístků do mobilní aplikace",
+        "Mobilní aplikace pro iOS a Android",
+        "Mobilní aplikace umožňuje aktivovat ukládání historie výplatních lístků",
+        "Mobilní aplikace umožňuje synchronizovat data z jednoho zařízení na jiné (přes cloud)",
+        "Zasílání výplatních lístků e-mailem, jehož přílohou je šifrovaný PDF soubor"
+      ],
+      "narration": "Výplatní lístek může zaměstnanec dostat do mobilní aplikace nebo e-mailem jako šifrovaný soubor PDF. Aplikace umožňuje ukládat historii lístků a synchronizovat data mezi zařízeními.",
+      "enabled": true
+    },
+    {
+      "id": "dokumenty",
+      "categoryId": "doplnkove",
+      "title": "Dokumenty a potvrzení",
+      "sourceSlide": 28,
+      "bullets": [
+        "Portálová aplikace",
+        "Předávání dokumentů a potvrzení oběma směry: zaměstnavatel < > zaměstnanec",
+        "Jednotlivě i hromadně, s potvrzením převzetí",
+        "Podpora elektronického zpracování RZD",
+        "Notifikace formou e-mailů",
+        "Podpora elektronického zpracování prohlášení poplatníka DPFO"
+      ],
+      "narration": "Zaměstnanec a zaměstnavatel si na portálu předávají dokumenty a potvrzení. Dokumenty můžete rozeslat jednotlivě i hromadně a vyžádat si potvrzení převzetí. Portál podporuje také roční zúčtování daně a prohlášení poplatníka.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Předání dokumentu",
+          "sourceSlide": 29,
+          "images": [
+            53
+          ],
+          "bullets": [],
+          "narration": "Tady vidíte, jak zaměstnanec dostane dokument na portálu."
+        },
+        {
+          "id": "ukazka-2",
+          "partLabel": "Přehled dokumentů",
+          "sourceSlide": 30,
+          "images": [
+            54
+          ],
+          "bullets": [],
+          "narration": "V přehledu najde jednotlivé dokumenty a potvrzení."
+        }
+      ]
+    },
+    {
+      "id": "systemizace",
+      "categoryId": "personalistika",
+      "title": "Systemizace",
+      "sourceSlide": 31,
+      "bullets": [
+        "Definice organizační struktury",
+        "Popis systemizovaných míst",
+        "Zobrazení organizačních schémat",
+        "Modelování organizačních změn",
+        "Definice systemizačních kritérií"
+      ],
+      "narration": "V systemizaci popíšete jednotlivá místa a stanovíte pro ně kritéria. Organizační strukturu si můžete zobrazit ve schématu a modelovat v něm plánované změny.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 32,
+          "images": [
+            56
+          ],
+          "bullets": [],
+          "narration": "Na obrazovce vidíte ukázku popisu systemizovaného místa."
+        }
+      ]
+    },
+    {
+      "id": "vyberova-rizeni",
+      "categoryId": "personalistika",
+      "title": "Výběrová řízení",
+      "sourceSlide": 33,
+      "bullets": [
+        "Tvorba inzerce a sledování nákladů",
+        "Evidence uchazečů (vnější i vnitřní)",
+        "Evidence písemností a automatická korespondence",
+        "Vyhodnocování výběrového řízení",
+        "Podpora povinností plynoucích z GDPR",
+        "Převod dat do personalistiky"
+      ],
+      "narration": "U výběrových řízení můžete sledovat inzerci, náklady a korespondenci s uchazeči. Údaje vybraného uchazeče pak převedete do personalistiky.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 34,
+          "images": [
+            57
+          ],
+          "bullets": [],
+          "narration": "Takto vypadá přehled výběrových řízení v aplikaci."
+        }
+      ]
+    },
+    {
+      "id": "nastupni-list",
+      "categoryId": "personalistika",
+      "title": "Nástupní/změnový list",
+      "sourceSlide": 35,
+      "bullets": [
+        "Webová aplikace s podporou workflow",
+        "Slouží k zavedení základních dat o zaměstnanci, často nutných pro vygenerování pracovní smlouvy nebo dohody:",
+        "Podporuje proces změny:",
+        {
+          "level": 1,
+          "text": "Osobní údaje"
+        },
+        {
+          "level": 1,
+          "text": "Parametry pracovně-právního vztahu"
+        },
+        {
+          "level": 1,
+          "text": "Odměňování, tarify, příplatky, apod."
+        }
+      ],
+      "narration": "V nástupním nebo změnovém listu zadáte osobní údaje, parametry pracovního vztahu a údaje o odměňování. Tyto informace pak můžete využít při přípravě pracovní smlouvy nebo dohody.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 36,
+          "images": [
+            58
+          ],
+          "bullets": [],
+          "narration": "Na ukázce je formulář pro zadání údajů o zaměstnanci."
+        }
+      ]
+    },
+    {
+      "id": "nastup",
+      "categoryId": "personalistika",
+      "title": "Nástup zaměstnance",
+      "sourceSlide": 37,
+      "bullets": [
+        "Zpracování procesu nástupu nového pracovníka",
+        "Definice požadovaných kroků a úkonů nástupu",
+        "Sledování průběhu procesu a potvrzení vyřízení",
+        "Notifikace zapojených osob",
+        "Spolupracuje s aplikací Personalistika",
+        "Portálová aplikace (stačí internetový prohlížeč)"
+      ],
+      "narration": "Nástup zaměstnance řídí celý proces od prvního dne. Úkoly se rozdělí mezi personalisty, vedoucí a další kolegy a systém hlídá termíny i jejich splnění. Všichni zapojení dostávají notifikace a výsledek je evidovaný v systému.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 38,
+          "images": [
+            59,
+            60
+          ],
+          "bullets": [],
+          "narration": "Přehled nástupu ukazuje, které úkoly už jsou splněné a na které se ještě čeká."
+        }
+      ]
+    },
+    {
+      "id": "adaptace",
+      "categoryId": "personalistika",
+      "title": "Adaptace zaměstnance",
+      "sourceSlide": 39,
+      "bullets": [
+        "Webová aplikace s podporou workflow",
+        "Sestavení a evidence adaptačního plánu",
+        "Plány obsahují adaptační požadavky",
+        "Plány mají své termíny, cíle a mentory",
+        "Adaptační plán je završen vyhodnocením"
+      ],
+      "narration": "Adaptace zaměstnance umožňuje sestavit adaptační plán s konkrétními požadavky, termíny, cíli a mentory. Průběh se sleduje a na konci se vyhodnotí. Řešení je postavené na workflow a portálu, takže je dostupné bez instalace.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 40,
+          "images": [
+            61
+          ],
+          "bullets": [],
+          "narration": "Tady vidíte přehled adaptačních plánů v portálu."
+        }
+      ]
+    },
+    {
+      "id": "personalistika",
+      "categoryId": "personalistika",
+      "title": "Personalistika",
+      "sourceSlide": 41,
+      "bullets": [
+        "Evidence základních osobních údajů",
+        "Správa dokumentů, účtů, spojení, mailů, adres",
+        "Personální přehledy a rozbory (seznamy, jubilea, fluktuace, zdravotní postižení, ...)",
+        "Hlídání personálních událostí (stav lékařských prohlídek, změny pracovního poměru, změny mzdového zařazení, ...)",
+        "Hlášení automaticky generována a zasílána formou e-mailu"
+      ],
+      "narration": "Na jednom místě najdete osobní údaje, kontakty i dokumenty zaměstnanců. Můžete sledovat například termíny lékařských prohlídek a změny pracovního poměru. Vema na tyto události upozorní e-mailem.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 42,
+          "images": [
+            62
+          ],
+          "bullets": [],
+          "narration": "Na kartě zaměstnance najdete jeho osobní údaje i odkazy na související agendy."
+        }
+      ]
+    },
+    {
+      "id": "vzdelavani",
+      "categoryId": "personalistika",
+      "title": "Vzdělávání zaměstnance",
+      "sourceSlide": 43,
+      "bullets": [
+        "Katalog a evidence vzdělávacích akcí",
+        "Plány vzdělávání",
+        "Přihlašování na vzdělávací akce",
+        "E-learning s možností otestování nabytých znalostí",
+        "Přehledy ze vzdělávání: Vzdělávací listy, Prezenční listiny, Osvědčení, Přehledy plnění vzdělávacích plánů, Přehled nákladů na vzdělávací akci/účastníka"
+      ],
+      "narration": "V katalogu vzdělávacích akcí připravíte plány vzdělávání a spravujete přihlášky. U elektronických kurzů můžete ověřit znalosti testem. V přehledech pak vidíte plnění plánů i náklady na účastníky.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 44,
+          "images": [
+            63
+          ],
+          "bullets": [],
+          "narration": "V přehledu vzdělávání můžete sledovat jednotlivé akce."
+        }
+      ]
+    },
+    {
+      "id": "hodnoceni",
+      "categoryId": "personalistika",
+      "title": "Hodnocení zaměstnance",
+      "sourceSlide": 45,
+      "bullets": [
+        "Platforma pro definici hodnotícího systému",
+        "Hodnotící systém bývá typicky postaven na definici osobních cílů",
+        "Každý osobní cíl mívá stanovenu svou váhu (%)",
+        "Plnění cílů je periodicky (kvartálně, pololetně, ročně) vyhodnocováno",
+        "Vyhodnocení probíhá postupně (sebehodnocení, vedoucí, nadřízený hodnotitel)",
+        "Ve vztahu k výsledkům hodnocení může být definována nějaká akce/profit"
+      ],
+      "narration": "Hodnocení zaměstnanců umožňuje nastavit hodnotící systém podle potřeb organizace. Zaměstnanci mají osobní cíle s vlastními vahami a hodnocení probíhá postupně od sebehodnocení po vedoucího. Výsledky mohou být navázané na odměny.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 46,
+          "images": [
+            64
+          ],
+          "bullets": [],
+          "narration": "Takto vypadá hodnocení zaměstnance přímo v aplikaci."
+        }
+      ]
+    },
+    {
+      "id": "odmeny",
+      "categoryId": "personalistika",
+      "title": "Rozdělování odměn",
+      "sourceSlide": 47,
+      "bullets": [
+        "Rozdělování mimořádných odměn bez rozpočtu",
+        "Rozdělování mimořádných odměn z rozpočtu útvaru",
+        "Rozdělování pravidelných odměn z rozpočtu útvaru",
+        "Rozdělování pravidelných odměn z rozpočtu pracovníka",
+        "Rozdělování cílových odměn z rozpočtu pracovníka"
+      ],
+      "narration": "Vema umožňuje rozdělovat mimořádné, pravidelné i cílové odměny. Můžete vycházet z rozpočtu útvaru nebo jednotlivého pracovníka. Mimořádné odměny lze rozdělit i bez rozpočtu.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 48,
+          "images": [
+            65
+          ],
+          "bullets": [],
+          "narration": "Na obrazovce vidíte příklad rozdělení odměn."
+        }
+      ]
+    },
+    {
+      "id": "vystup",
+      "categoryId": "personalistika",
+      "title": "Výstup zaměstnance",
+      "sourceSlide": 49,
+      "bullets": [
+        "Zpracování procesu výstupu pracovníka",
+        "Definice požadovaných kroků a úkonů při skončení úvazku",
+        "Možnost automaticky zařadit k vypořádání",
+        {
+          "level": 1,
+          "text": "zapůjčené pomůcky (auta, počítače, telefony, ...)"
+        },
+        {
+          "level": 1,
+          "text": "sjednanou hmotnou zodpovědnost"
+        },
+        {
+          "level": 1,
+          "text": "zapůjčené karty (docházková, benefitní, platební)"
+        },
+        "Potvrzení vyřízení, sledování průběhu, notifikace"
+      ],
+      "narration": "Při odchodu zaměstnance Vema pomůže sledovat předání pomůcek a karet i vypořádání hmotné odpovědnosti. Zapojené osoby potvrdí vyřízení jednotlivých kroků.",
+      "enabled": true,
+      "partLabel": "Popis",
+      "parts": [
+        {
+          "id": "ukazka-1",
+          "partLabel": "Ukázka aplikace",
+          "sourceSlide": 50,
+          "images": [
+            66,
+            67
+          ],
+          "bullets": [],
+          "narration": "V přehledu výstupu můžete sledovat stav jednotlivých úkolů."
+        }
+      ]
+    },
+    {
+      "id": "portal",
+      "categoryId": "personalistika",
+      "title": "Portál zaměstnance",
+      "sourceSlide": 51,
+      "bullets": [
+        "Přístup k informacím přes internet/intranet",
+        "Není nutné instalovat ani školit",
+        "Snížení dotazů na personální oddělení a tisk",
+        "Personalizace: nabídka funkcí podle role uživatele",
+        "Zabezpečení: autentizace při vstupu na portál",
+        "Samoobsluha: např. plán nepřítomnosti, různé žádanky, apod."
+      ],
+      "narration": "Portál zaměstnance je webová aplikace dostupná bez instalace a bez školení. Zaměstnanci v ní najdou osobní údaje, mzdové přehledy, dokumenty a samoobslužné žádanky. Nabídka funkcí se přizpůsobuje roli uživatele a přístup je zabezpečený autentizací.",
+      "enabled": true,
+      "description": "Portál zaměstnance je webová aplikace, bez nutnosti instalace na pracovní stanici, dostupná všem zaměstnancům bez ohledu na jejich pracovní pozici"
     },
     {
       "id": "jmhz",
@@ -374,80 +755,7 @@
         "Návaznost na mzdy a ČSSZ"
       ],
       "narration": "JMHZ zjednodušuje jednotné měsíční hlášení zaměstnavatelů. Slučuje registraci zaměstnavatele, registraci zaměstnance a pravidelné měsíční hlášení do jednoho elektronického procesu. Podání probíhá online přes VREP, případně lze vygenerovat XML pro ruční podání.",
-      "badge": "Novinka",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "personalistika",
-      "categoryId": "personalistika",
-      "title": "Personalistika",
-      "subtitle": "Všechny osobní a pracovněprávní údaje na jednom místě",
-      "description": "Evidence osobních údajů, pracovních vztahů, dokumentů a personálních událostí s možností notifikací a uživatelských sestav.",
-      "bullets": [
-        "Evidence osobních a pracovněprávních údajů",
-        "Personální události a notifikace",
-        "Dokumenty, lékařské prohlídky, vzdělání, průkazy",
-        "Uživatelské sestavy, exporty a datový editor",
-        "Konfigurovatelné formuláře a přístup podle rolí"
-      ],
-      "narration": "Personalistika soustředí všechny osobní a pracovněprávní údaje na jedno místo. Sleduje personální události, lékařské prohlídky, vzdělání i dokumenty a umí na ně upozornit. Součástí jsou uživatelské sestavy, exporty a konfigurace formulářů podle potřeb organizace.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "portal",
-      "categoryId": "personalistika",
-      "title": "Portál zaměstnance",
-      "subtitle": "Samoobsluha bez instalace a školení",
-      "description": "Responzivní webová aplikace pro zaměstnance i vedoucí. Zobrazuje osobní údaje, mzdové přehledy, dokumenty a umožňuje samoobslužné procesy.",
-      "bullets": [
-        "Responzivní web bez instalace na pracovní stanici",
-        "Osobní údaje, mzdové přehledy a dokumenty",
-        "Žádanky, nepřítomnost a samoobsluha",
-        "Personalizace nabídky podle role",
-        "Autentizace a zabezpečený přístup"
-      ],
-      "narration": "Portál zaměstnance je webová aplikace dostupná bez instalace a bez školení. Zaměstnanci v ní najdou osobní údaje, mzdové přehledy, dokumenty a samoobslužné žádanky. Nabídka funkcí se přizpůsobuje roli uživatele a přístup je zabezpečený autentizací.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "systemizace",
-      "categoryId": "personalistika",
-      "title": "Systemizace",
-      "subtitle": "Organizační struktura a systemizovaná místa v čase",
-      "description": "Evidence organizační struktury a systemizovaných míst v časových řadách, včetně grafického editoru a plánování změn.",
-      "bullets": [
-        "Organizační struktura v časové ose",
-        "Systemizovaná místa a kvalifikační požadavky",
-        "Grafický editor organizačních schémat",
-        "Obsazování, rezervace a uvolňování míst",
-        "Plánování organizačních změn a vyhodnocení"
-      ],
-      "narration": "Systemizace eviduje organizační strukturu a systemizovaná místa v časové ose. Umožňuje definovat kvalifikační požadavky, obsazovat a rezervovat místa a kreslit organizační schémata v grafickém editoru. Lze v ní plánovat budoucí organizační změny.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "benefity",
@@ -463,13 +771,7 @@
         "Přehled čerpání v daném období"
       ],
       "narration": "Benefity evidují čerpání prostředků, které byly zaměstnancům přiznány z fondů organizace. Umožňují dotovat čerpání z FKSP, převádět nevyčerpané prostředky a na portálu nabídnout volbu benefitů. Personalisté mají přehled o čerpání v celém období.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "komunikace",
@@ -485,149 +787,11 @@
         "FAQ, dotazy a schránka důvěry"
       ],
       "narration": "Komunikace se zaměstnanci nabízí krátká sdělení, novinky, ankety i hlášení škod a závad. Personalisté mohou zveřejňovat volná místa, benefity a dokumenty s povinným seznámením. Součástí je i nástěnka, FAQ a schránka důvěry.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "vzdelavani",
-      "categoryId": "rozvoj",
-      "title": "Vzdělávání",
-      "subtitle": "Plány vzdělávání, školení a e-learning",
-      "description": "Katalog vzdělávacích akcí, plány vzdělávání, přihlašování, e-learning s testy a přehled nákladů na rozvoj.",
-      "bullets": [
-        "Katalog a evidence vzdělávacích akcí",
-        "Plány vzdělávání a přihlašování zaměstnanců",
-        "E-learning a testy nabytých znalostí",
-        "Sledování expirace certifikací a osvědčení",
-        "Přehled nákladů na vzdělávání"
-      ],
-      "narration": "Vzdělávání pokrývá katalog akcí, plány rozvoje i přihlašování zaměstnanců. Součástí je e-learning s testy znalostí a automatické sledování expirace certifikací. Personalisté mají přehled o nákladech na jednotlivé akce i zaměstnance.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "hodnoceni",
-      "categoryId": "rozvoj",
-      "title": "Hodnocení zaměstnanců",
-      "subtitle": "Cíle, váhy a pravidelné vyhodnocování",
-      "description": "Platforma pro definici hodnotícího systému postaveného na osobních cílech, jejich vahách a víceúrovňovém hodnocení.",
-      "bullets": [
-        "Definice hodnotícího systému na míru",
-        "Osobní cíle a jejich váhy",
-        "Sebeohodnocení, hodnocení vedoucím a nadřízeným",
-        "Pravidelné kvartální, pololetní nebo roční vyhodnocení",
-        "Návaznost výsledků na odměny"
-      ],
-      "narration": "Hodnocení zaměstnanců umožňuje nastavit hodnotící systém podle potřeb organizace. Zaměstnanci mají osobní cíle s vlastními vahami a hodnocení probíhá postupně od sebehodnocení po vedoucího. Výsledky mohou být navázané na odměny.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "odmeny",
-      "categoryId": "rozvoj",
-      "title": "Rozdělování odměn",
-      "subtitle": "Mimořádné i pravidelné odměny podle pravidel",
-      "description": "Výpočet návrhů odměn podle pravidel organizace, s podporou rozpočtů útvarů i pracovníků a skriptů na míru.",
-      "bullets": [
-        "Mimořádné odměny bez rozpočtu",
-        "Mimořádné a pravidelné odměny z rozpočtu útvaru",
-        "Pravidelné a cílové odměny z rozpočtu pracovníka",
-        "Pravidla výpočtu formou skriptů na míru",
-        "Podklady pro zpracování ve mzdách"
-      ],
-      "narration": "Rozdělování odměn připravuje návrhy mimořádných i pravidelných odměn podle pravidel organizace. Podporuje rozpočty útvarů i jednotlivých pracovníků a výpočtové skripty na míru. Výsledné návrhy se předávají do mezd.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "nastupni-list",
-      "categoryId": "nastup",
-      "title": "Nástupní a změnový list",
-      "subtitle": "Elektronické schválení parametrů úvazku",
-      "description": "Formulář nástupního a změnového listu s definovaným procesem schvalování a návazností na Personalistiku.",
-      "bullets": [
-        "Elektronický nástupní a změnový list",
-        "Uživatelsky definovaný proces schvalování",
-        "Parametry úvazku, pracoviště a odměňování",
-        "Schválený list založí pracovníka v Personalistice",
-        "Přehled stavu a historie schvalování"
-      ],
-      "narration": "Nástupní a změnový list umožňuje elektronicky schválit parametry nového úvazku. Obsahuje pracoviště, funkci, dobu úvazku i složky odměňování. Po schválení se podle něj pracovník založí v Personalistice.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "nastup",
-      "categoryId": "nastup",
-      "title": "Nástup zaměstnance",
-      "subtitle": "Proces nástupu s úkoly, termíny a notifikacemi",
-      "description": "Řízený proces nástupu, který rozdělí úkoly mezi kolegy, hlídá termíny a eviduje jejich splnění.",
-      "bullets": [
-        "Proces nástupu s definovanými kroky a úkoly",
-        "Rozdělení úkolů mezi zapojené osoby",
-        "Sledování průběhu, termínů a potvrzení",
-        "Notifikace zaměstnance i kolegů",
-        "Portálové řešení bez instalace"
-      ],
-      "narration": "Nástup zaměstnance řídí celý proces od prvního dne. Úkoly se rozdělí mezi personalisty, vedoucí a další kolegy a systém hlídá termíny i jejich splnění. Všichni zapojení dostávají notifikace a výsledek je evidovaný v systému.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "adaptace",
-      "categoryId": "nastup",
-      "title": "Adaptace zaměstnance",
-      "subtitle": "Adaptační plány s cíli a mentory",
-      "description": "Sestavení a evidence adaptačních plánů, sledování jejich průběhu a závěrečné vyhodnocení.",
-      "bullets": [
-        "Adaptační plány a adaptační požadavky",
-        "Termíny, cíle a přiřazení mentoři",
-        "Sledování průběhu adaptace",
-        "Vyhodnocení výsledku adaptace",
-        "Workflow a portálové řešení"
-      ],
-      "narration": "Adaptace zaměstnance umožňuje sestavit adaptační plán s konkrétními požadavky, termíny, cíli a mentory. Průběh se sleduje a na konci se vyhodnotí. Řešení je postavené na workflow a portálu, takže je dostupné bez instalace.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "odz",
-      "categoryId": "nastup",
+      "categoryId": "personalistika",
       "title": "ODZ – Osobní dotazník zaměstnance",
       "subtitle": "Bezpečný sběr údajů od vybraného uchazeče",
       "description": "Uchazeč obdrží tajný unikátní odkaz do své e-mailové schránky, vyplní webový dotazník a zaměstnavatel ověřená data propíše do IS Vema.",
@@ -639,40 +803,11 @@
         "Propis do IS Vema, ideálně s nástupním listem"
       ],
       "narration": "Osobní dotazník zaměstnance řeší sběr údajů na konci náboru. Vybraný uchazeč dostane tajný odkaz, vyplní webový dotazník a odešle ho budoucímu zaměstnavateli. Pověřená osoba data ověří a propíše do IS Vema. Do budoucna počítáme i s využitím BankID.",
-      "badge": "Novinka",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "vystup",
-      "categoryId": "nastup",
-      "title": "Výstup zaměstnance",
-      "subtitle": "Reverzní proces k nástupu",
-      "description": "Řízený proces ukončení pracovního poměru včetně vrácení vybavení, blokace účtů a potvrzení jednotlivých kroků.",
-      "bullets": [
-        "Reverzní proces k nástupu zaměstnance",
-        "Vrácení vybavení, karet a pomůcek",
-        "Blokace účtů a zrušení oprávnění",
-        "Rozdělení úkolů a notifikace",
-        "Potvrzení vyřízení a evidence průběhu"
-      ],
-      "narration": "Výstup zaměstnance je reverzní proces k nástupu. Řídí vrácení vybavení, karet a pomůcek, blokaci účtů a zrušení oprávnění. Úkoly se rozdělují mezi odpovědné osoby a jejich splnění se eviduje.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "integrace",
-      "categoryId": "technologie",
+      "categoryId": "doplnkove",
       "title": "Adresářové služby a Vema SSO",
       "subtitle": "Propojení s firemní IT infrastrukturou",
       "description": "Synchronizace s LDAP a Active Directory, jednotné přihlašování pro Vema Klienta i Portál a podpora standardních autentizačních technologií.",
@@ -684,17 +819,11 @@
         "ADFS, SAML 2.0 a dvoufaktorové ověření"
       ],
       "narration": "Adresářové služby propojují Vema s LDAP a Active Directory. Účty se vytvářejí, mění a blokují automaticky podle personálních procesů. Vema SSO navíc umožňuje jednotné přihlášení pro desktop i portál, včetně ADFS, SAML a dvoufaktorového ověření.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "gdpr",
-      "categoryId": "technologie",
+      "categoryId": "doplnkove",
       "title": "GDPR",
       "subtitle": "Nástroje pro ochranu osobních údajů",
       "description": "Export dat subjektu, výmaz podle pominutí účelu, kategorizace údajů, logování a podpora tvorby interních směrnic.",
@@ -706,17 +835,11 @@
         "Podpora tvorby metodiky a směrnic"
       ],
       "narration": "GDPR rozšiřuje standardní povinnosti o nástroje pro export a výmaz osobních údajů. Umožňuje kategorizovat data, spouštět mazání nanečisto a vést podrobné protokoly. Součástí je logování a podpora při tvorbě interních směrnic.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "cloud",
-      "categoryId": "technologie",
+      "categoryId": "doplnkove",
       "title": "Vema Cloud a bezpečnost",
       "subtitle": "Provoz bez starostí o infrastrukturu",
       "description": "Možnost provozovat HR systém jako cloudovou službu v datovém centru, s garancí dostupnosti, zabezpečením a správou ze strany Vema.",
@@ -728,17 +851,11 @@
         "Archivace, žurnálování a ochrana dat"
       ],
       "narration": "Vema Cloud umožňuje provozovat systém jako službu v datovém centru. Zákazník nemusí řešit instalace, správu dat ani infrastrukturu a získává garanci provozu a dostupnosti. Bezpečnost zajišťuje SSL, řízení přístupů, archivace a žurnálování.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "odbc",
-      "categoryId": "technologie",
+      "categoryId": "doplnkove",
       "title": "Vema ODBC Provider",
       "subtitle": "Živá data Vema v Excelu a Power BI",
       "description": "Standardní ODBC rozhraní pro přístup k datům Vema z externích aplikací, bez opakovaných exportů a importů.",
@@ -750,13 +867,7 @@
         "Možnost exportu do jiných databázových systémů"
       ],
       "narration": "Vema ODBC Provider zpřístupňuje data Vema standardním rozhraním ODBC. Externí nástroje, jako Excel nebo Power BI, tak zobrazují vždy aktuální data bez opakovaných exportů. Podporuje Unicode a ODBC verze 3.0.",
-      "sectors": [
-        "verejna-sprava",
-        "zdravotnictvi",
-        "skolstvi",
-        "komerce"
-      ],
-      "enabled": true
+      "enabled": false
     }
   ],
   "sectors": [
@@ -790,10 +901,10 @@
     }
   ],
   "referenceImages": {
-    "verejna-sprava": "/references/verejna-sprava.png",
-    "zdravotnictvi": "/references/zdravotnictvi.png",
-    "skolstvi": "/references/skolstvi.png",
-    "komerce": "/references/komerce.png"
+    "verejna-sprava": "/references/seyfor-verejna-sprava.png",
+    "zdravotnictvi": "/references/seyfor-zdravotnictvi.png",
+    "skolstvi": "/references/seyfor-skolstvi.png",
+    "komerce": "/references/seyfor-komerce.png"
   },
   "references": [],
   "salespeople": [
@@ -802,16 +913,15 @@
       "name": "Obchodní konzultant Vema",
       "role": "Personální a mzdové systémy",
       "phone": "+420 541 000 000",
-      "email": "obchod@vema.cz",
-      "note": "Ukázkový kontakt – doplnit konkrétního obchodníka."
+      "email": "obchod@vema.cz"
     }
   ],
   "narrations": {
-    "cover": "Dobrý den, děkuji za váš čas. Připravil jsem pro vás nabídku HR systému Vema pro {customer}. Vybrané moduly vycházejí z oblastí, které jsme spolu probrali.",
-    "overview": "Toto je výběr modulů, které pro vás připravujeme. Nabídka obsahuje {count} modulů z těchto oblastí: {categories}.",
+    "cover": "Dobrý den, představím vám nabídku systému Vema pro {customer}.",
+    "overview": "V nabídce najdete tyto moduly systému Vema. {topics}.",
     "company": "Vema se personálním a mzdovým systémům věnuje od roku 1990 a je součástí skupiny Seyfor. Naše řešení dnes používá přes osm tisíc organizací a měsíčně zpracováváme více než sedm set tisíc mezd.",
-    "references": "Ve vašem segmentu {sector} máme řadu referencí. Na následujícím slidu najdete výběr organizací, které systém Vema používají.",
-    "summary": "Nabídka obsahuje {modules} z oblastí {categories}. Harmonogram a další podrobnosti najdete v samostatných přílohách.",
+    "references": "Ukázka našich referencí. {sector}.",
+    "summary": "Tím jsme prošli rozsah nabídky pro {customer}.",
     "contact": "Děkuji za pozornost. Rád vám nabídku upřesním a připravím ukázku systému. Těším se na další spolupráci."
   },
   "settings": {

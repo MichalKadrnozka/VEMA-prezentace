@@ -26,6 +26,13 @@ function parseVoiceList(raw) {
     });
 }
 
+function boundedEnvNumber(name, fallback, min, max) {
+  if (!String(process.env[name] || "").trim()) return fallback;
+  const parsed = Number(process.env[name]);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+}
+
 // ---------- ElevenLabs ----------
 const ELEVEN_KEY = process.env.ELEVENLABS_API_KEY || "";
 const ELEVEN_MODEL = process.env.ELEVENLABS_MODEL || "eleven_multilingual_v2";
@@ -66,21 +73,57 @@ async function elevenSynthesize(text, voiceId) {
 const GOOGLE_KEY = process.env.GOOGLE_TTS_API_KEY || "";
 // EU endpoint drží zpracování v EU; lze přepsat na texttospeech.googleapis.com.
 const GOOGLE_ENDPOINT = process.env.GOOGLE_TTS_ENDPOINT || "https://eu-texttospeech.googleapis.com";
+const GOOGLE_SPEAKING_RATE = boundedEnvNumber("GOOGLE_TTS_SPEAKING_RATE", 1, 0.25, 2);
 const GOOGLE_VOICES = parseVoiceList(
   process.env.GOOGLE_TTS_VOICES ||
-    "Aoede – žena:cs-CZ-Chirp3-HD-Aoede,Charon – muž:cs-CZ-Chirp3-HD-Charon",
+    [
+      "Achernar – žena:cs-CZ-Chirp3-HD-Achernar",
+      "Achird – muž:cs-CZ-Chirp3-HD-Achird",
+      "Algenib – muž:cs-CZ-Chirp3-HD-Algenib",
+      "Algieba – muž:cs-CZ-Chirp3-HD-Algieba",
+      "Alnilam – muž:cs-CZ-Chirp3-HD-Alnilam",
+      "Aoede – žena:cs-CZ-Chirp3-HD-Aoede",
+      "Autonoe – žena:cs-CZ-Chirp3-HD-Autonoe",
+      "Callirrhoe – žena:cs-CZ-Chirp3-HD-Callirrhoe",
+      "Charon – muž:cs-CZ-Chirp3-HD-Charon",
+      "Despina – žena:cs-CZ-Chirp3-HD-Despina",
+      "Enceladus – muž:cs-CZ-Chirp3-HD-Enceladus",
+      "Erinome – žena:cs-CZ-Chirp3-HD-Erinome",
+      "Fenrir – muž:cs-CZ-Chirp3-HD-Fenrir",
+      "Gacrux – žena:cs-CZ-Chirp3-HD-Gacrux",
+      "Iapetus – muž:cs-CZ-Chirp3-HD-Iapetus",
+      "Kore – žena:cs-CZ-Chirp3-HD-Kore",
+      "Laomedeia – žena:cs-CZ-Chirp3-HD-Laomedeia",
+      "Leda – žena:cs-CZ-Chirp3-HD-Leda",
+      "Orus – muž:cs-CZ-Chirp3-HD-Orus",
+      "Puck – muž:cs-CZ-Chirp3-HD-Puck",
+      "Pulcherrima – žena:cs-CZ-Chirp3-HD-Pulcherrima",
+      "Rasalgethi – muž:cs-CZ-Chirp3-HD-Rasalgethi",
+      "Sadachbia – muž:cs-CZ-Chirp3-HD-Sadachbia",
+      "Sadaltager – muž:cs-CZ-Chirp3-HD-Sadaltager",
+      "Schedar – muž:cs-CZ-Chirp3-HD-Schedar",
+      "Sulafat – žena:cs-CZ-Chirp3-HD-Sulafat",
+      "Umbriel – muž:cs-CZ-Chirp3-HD-Umbriel",
+      "Vindemiatrix – žena:cs-CZ-Chirp3-HD-Vindemiatrix",
+      "Zephyr – žena:cs-CZ-Chirp3-HD-Zephyr",
+      "Zubenelgenubi – muž:cs-CZ-Chirp3-HD-Zubenelgenubi",
+    ].join(","),
 );
 
 async function googleSynthesize(text, voiceName) {
   const res = await fetch(
-    `${GOOGLE_ENDPOINT}/v1/text:synthesize?key=${encodeURIComponent(GOOGLE_KEY)}`,
+    `${GOOGLE_ENDPOINT}/v1/text:synthesize`,
     {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-goog-api-key": GOOGLE_KEY },
       body: JSON.stringify({
         input: { text },
         voice: { languageCode: voiceName.slice(0, 5), name: voiceName },
-        audioConfig: { audioEncoding: "MP3", sampleRateHertz: 24000 },
+        audioConfig: {
+          audioEncoding: "MP3",
+          sampleRateHertz: 24000,
+          speakingRate: GOOGLE_SPEAKING_RATE,
+        },
       }),
     },
   );
@@ -94,10 +137,17 @@ async function googleSynthesize(text, voiceName) {
 }
 
 // ---------- Edge ----------
+const EDGE_TTS_PITCH_HZ = Math.round(boundedEnvNumber("EDGE_TTS_PITCH_HZ", 0, -200, 200));
+const EDGE_TTS_PROSODY = {
+  rate: boundedEnvNumber("EDGE_TTS_RATE", 1, 0.5, 1.5),
+  pitch: `${EDGE_TTS_PITCH_HZ > 0 ? "+" : ""}${EDGE_TTS_PITCH_HZ}Hz`,
+  volume: boundedEnvNumber("EDGE_TTS_VOLUME", 100, 0, 100),
+};
+
 async function edgeSynthesize(text, voice, outDir, target) {
   const tts = new MsEdgeTTS();
   await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-  const result = await tts.toFile(outDir, text);
+  const result = await tts.toFile(outDir, text, EDGE_TTS_PROSODY);
   if (!result?.audioFilePath) throw new Error("TTS nevrátilo audio soubor.");
   await fs.rename(result.audioFilePath, target).catch(async () => {
     await fs.copyFile(result.audioFilePath, target);
@@ -107,6 +157,7 @@ async function edgeSynthesize(text, voice, outDir, target) {
 
 // ---------- veřejné API ----------
 export const VOICES = [
+  ...EDGE_VOICES,
   ...(ELEVEN_KEY
     ? ELEVEN_VOICES.map((v) => ({
         id: `eleven:${v.id}`,
@@ -117,11 +168,10 @@ export const VOICES = [
   ...(GOOGLE_KEY
     ? GOOGLE_VOICES.map((v) => ({
         id: `google:${v.id}`,
-        label: `${v.name} (Google Chirp 3 HD)`,
+        label: `${v.name} (HD Premium, Google)`,
         provider: "google",
       }))
     : []),
-  ...EDGE_VOICES,
 ];
 
 export const DEFAULT_VOICE = VOICES[0].id;
@@ -140,6 +190,7 @@ export async function synthesize(text, outDir, voice = DEFAULT_VOICE) {
   let lastError;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
+      await fs.rm(target, { force: true });
       if (voice.startsWith("eleven:")) {
         await fs.writeFile(target, await elevenSynthesize(clean, voice.slice(7)));
       } else if (voice.startsWith("google:")) {

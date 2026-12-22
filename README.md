@@ -1,281 +1,110 @@
-# Vema prezentér — proof of concept
+# Vema prezentér
 
-Funkční ukázka aplikace pro obchodníky Vema: z jedné knihovny obsahu sestaví
-prezentaci na míru zákazníkovi a z ní i **namluvené MP4 video**. Projekt vychází
-z reálné prezentace **Seyfor Vema v1.4** a z dokumentu **Nabídka VZOR**.
+Aplikace pro sestavení obchodní prezentace na míru z knihovny obsahu Vema. Z jedné konfigurace vytvoří upravitelný PowerPoint nebo namluvené video.
 
-> Data jsou veřejné informace Vema. Jediné, co se posílá mimo server, je text
-> komentáře do Microsoft Edge TTS při generování videa.
+## Co můžete vytvořit
 
-## Co aplikace umí
+- V záložce **Nabídka** vyplňte zákazníka, obchodníka a datum vystavení. Pole **Platnost nabídky do** přijímá konkrétní datum nebo zkratku pro 14, 30 či 60 dní od vystavení. Zadané datum se objeví na titulním snímku a v souhrnu. Zde také volíte sady referencí v pořadí kliknutí.
+- V **Modulech** vyhledejte funkci, vyberte modul nebo pomocí šipky vedle jeho názvu otevřete jednotlivé části. Částečný výběr označuje pomlčka.
+- Na kartě **Snímky** seřaďte moduly přetažením za úchyt nebo volbou pozice po kliknutí na úchyt, zapněte nebo vypněte úvod, přehled, souhrn a závěr. Můžete přidat poznámku a odkaz na kalkulaci.
+- Vedle editoru je živý náhled. Na telefonu ho otevřete dole. Snímky procházíte šipkami vlevo a vpravo, případně klávesami Page Up a Page Down. Home a End přeskočí na začátek a konec. Esc zavře zvětšený náhled nebo dialog.
+- Přes **Exportovat** stáhněte upravitelný PowerPoint 16:9 s poznámkami řečníka nebo vytvořte MP4 s českým komentářem či bez hlasu.
+- Administrátor upravuje moduly, odrážky, komentáře, reference a kontakty v **Knihovně obsahu**. Tlačítko **Uložit** zveřejní změny všem uživatelům aplikace.
 
-1. **Výběr zákazníka** – organizace, segment (veřejná správa, zdravotnictví,
-   školství, komerce), obchodník, datum, odkaz na Excel.
-2. **Kolo oblastí** – 6 oblastí, kliknutím vyberete celou skupinu modulů.
-   Konkrétní moduly jdou zapínat a vypínat v seznamu, hledat textem a filtrovat.
-3. **Knihovna 30 modulů** – texty, odrážky a komentáře pro voice-over.
-   Nový modul (např. připravovaný TRO) stačí přidat v administraci, kolo se
-   přizpůsobí samo.
-4. **Souhrnná obrazovka** – rozsah nabídky, volitelný odkaz na Excel, poznámka.
-   Souhrnný slide žádnou cenu neuvádí.
-5. **Pevné bloky Vema** – titul, o společnosti, reference, souhrn, kontakt.
-6. **Reference** – originální slidy s logy zákazníků podle segmentu.
-7. **Náhled prezentace** – všech slidů, včetně úpravy komentáře pro voice-over.
-8. **Export PPTX** – plně editovatelný PowerPoint 16:9 (PptxGenJS). Komentáře
-   jsou i v poznámkách slidů.
-9. **Export MP4** – český namluvený komentář (Edge TTS), obrázky z reálného PPTX
-   (LibreOffice → PDF → PNG) a spojení přes FFmpeg. Délka slidu se řídí délkou
-   namluvení.
-10. **Přihlášení a role** – heslo obchodníka (výběr modulů, náhled, export
-    PPTX/MP4) a heslo administrátora (navíc knihovna obsahu a úpravy komentářů).
-11. **Administrace** – moduly, texty, komentáře, pevné bloky, reference,
-    obchodníci, záloha/import JSON, návrat k demo datům.
+Delší seznamy odrážek a dalších opakovaných položek se rozdělí do navazujících slidů. Jejich obsah se tak neztratí při exportu.
 
-### Změny oproti původní prezentaci
+## Katalog Seyfor Vema v1.4
 
-- **Výběrová řízení byla odstraněna.**
-- **Přidán ODZ** – Osobní dotazník zaměstnance.
-- **Přidán JMHZ** – Jednotné měsíční hlášení zaměstnavatelů.
-- **Ceny nejsou součástí prezentace.** Moduly cenu nemají a souhrnný slide
-  žádnou cenu ani cenový blok neuvádí; cenová nabídka se posílá zvlášť.
-- Vzhled je modernizovaný, ale obsah a struktura vycházejí z originálu.
+Roční obrat 248 mil. Kč pochází ze snímku 5 dodané prezentace Seyfor Vema v1.4. Předloha neuvádí rok. Rozhraní používá barvy loga Vemy. Náhled, PPTX a video používají původní paletu prezentace Seyfor Vema v1.4.
 
-## Rychlý start
+Knihovna obsahuje 24 aktivních témat podle snímků 12 až 51. Plánování směn a nepřítomnosti jsou samostatné moduly. Osm starších témat bez vlastní kapitoly zůstává v administraci vypnutých. Číslo v editoru odkazuje na původní snímek.
 
-Potřebujete **Node.js 20+**. Pro export videa navíc **LibreOffice**, **FFmpeg**
-a `pdftoppm` (Poppler).
+Čtyři části Mezd jsou pracovní rozdělení snímků 12 až 14. Třetí snímek jsme tematicky rozdělili na komunikaci s bankami a pojišťovnami a vazby na ostatní systémy. Personalistika má popis a ukázku podle snímků 41 a 42. Počty částí jsou nezávislé na stránkování.
+
+V knihovně lze přidávat části a každé nastavit vlastní komentář. U každé položky zvolte odrážku, jednu ze dvou vnořených úrovní nebo odstavec. Na dlouhých stránkách se komentář rozdělí po větách. Pokud věty nestačí, navazující stránka použije vlastní text. Pod náhledem najdete komentář aktuálního snímku. Diagramy odpovídají předloze a zachovávají kontext okolních modulů. Vlastní kapitolu dostanou jen vybrané moduly.
+
+Nastavení nabídky včetně částí, referencí a hlasu zůstává v tomto prohlížeči i po odhlášení. Na serveru se ukládají změny společné knihovny. Existující soubor v externím `DATA_DIR` se při nasazení automaticky nepřepisuje. Před případnou obnovou výchozího obsahu stáhněte stávající knihovnu přes **Knihovna obsahu → Záloha**. Obnova nahradí také kontakty a komentáře.
+
+## Spuštění pro vývoj
+
+Vyžaduje Node.js 20 nebo novější.
 
 ```bash
 npm install
 npm run dev
-# http://localhost:5173
 ```
 
-Bez nastavených hesel se ve vývoji použijí výchozí `obchodnik` / `admin`
-(server to vypíše do konzole). V produkci (`NODE_ENV=production`) server bez
-`USER_PASSWORD` a `ADMIN_PASSWORD` nenastartuje.
+Otevřete [http://localhost:5173](http://localhost:5173). Frontend běží na portu 5173 a API na portu 8787.
 
-## Přihlášení
+Ve vývojovém režimu jsou výchozí hesla `obchodnik` a `admin`. Server je vypíše do konzole. Pro trvalé nebo veřejné nasazení nastavte vlastní hesla; výchozí hesla jsou určena jen pro lokální spuštění.
 
-| Proměnná | Význam |
-|---|---|
-| `USER_PASSWORD` | heslo obchodníka – sestavení prezentace, náhled, export PPTX/MP4 |
-| `ADMIN_PASSWORD` | heslo administrátora – navíc knihovna obsahu, úpravy komentářů, reset dat |
-| `SESSION_SECRET` | náhodný řetězec pro podpis cookie (doporučeno; jinak se odvodí z hesel) |
-| `SESSION_HOURS` | jak dlouho platí přihlášení (výchozí 12 h) |
-
-Přihlášení vydá podepsanou HttpOnly cookie. Oprávnění kontroluje server – obchodník
-nemůže měnit obsah ani přes API (vrací 403). Po 10 chybných pokusech z jedné IP se
-přihlašování na 15 minut zablokuje. Změnou hesla se odhlásí všichni (pokud není
-nastaven `SESSION_SECRET`). Vzor je v `.env.example`. Původní `APP_PASSWORD` se
-bere jako heslo obchodníka.
-
-Produkční režim:
+Pro sestavení a spuštění produkční verze:
 
 ```bash
 npm run build
 npm start
-# http://localhost:8787
 ```
 
-### Windows
+Produkční server poslouchá na portu 8787 nebo na portu z proměnné `PORT`.
 
-```powershell
-winget install OpenJS.NodeJS.LTS
-winget install TheDocumentFoundation.LibreOffice
-winget install Gyan.FFmpeg
-```
+## Účty a konfigurace
 
-`pdftoppm` je součástí Poppleru. Pokud není v PATH:
+| Proměnná | Použití |
+| --- | --- |
+| `USER_PASSWORD` | Heslo obchodníka pro sestavení a export prezentací. |
+| `ADMIN_PASSWORD` | Heslo administrátora pro správu knihovny obsahu. |
+| `SESSION_SECRET` | Tajný klíč pro podepsání přihlašovací cookie. Nastavte jej pro produkci. |
+| `SESSION_HOURS` | Doba platnosti přihlášení; výchozí hodnota je 12 hodin. |
+| `DATA_DIR` | Umístění sdíleného souboru `content.json`; výchozí je složka `data/`. |
+| `OUTPUT_DIR` | Umístění dočasných souborů při generování výstupů. |
 
-```powershell
-$env:SOFFICE_PATH  = "C:\Program Files\LibreOffice\program\soffice.exe"
-$env:FFMPEG_PATH   = "C:\ffmpeg\bin\ffmpeg.exe"
-$env:FFPROBE_PATH  = "C:\ffmpeg\bin\ffprobe.exe"
-$env:PDFTOPPM_PATH = "C:\poppler\bin\pdftoppm.exe"
-```
+Přihlášení používá podepsanou HttpOnly cookie. Oprávnění kontroluje server; účet obchodníka nemůže měnit obsah knihovny. Po deseti chybných pokusech z jedné IP adresy se přihlášení na 15 minut zablokuje. Ukázka konfigurace je v `.env.example`.
 
-## Hlasy pro voice-over
+Knihovna obsahu je společná pro všechny uživatele jedné instance. Rozpracované údaje nabídky se ukládají jen do místního prohlížeče. `data/content.seed.json` obsahuje výchozí obsah, který může administrátor obnovit z knihovny.
 
-Výchozí je **Microsoft Edge TTS** (zdarma, bez klíče). Přirozenější hlasy se zapnou
-nastavením klíče – v aplikaci se pak objeví v nabídce „Hlas“ nad tlačítkem pro video,
-včetně přehrávače s krátkou ukázkou (ukázka se vygeneruje jednou a uloží).
+## Export videa
 
-| Poskytovatel | Proměnné | Poznámka |
-|---|---|---|
-| ElevenLabs (Multilingual v2) | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICES="Petra:voiceId,Jan:voiceId"` | nejpřirozenější; hlasy vyberte ve Voice Library (filtr Czech) |
-| Google Chirp 3: HD | `GOOGLE_TTS_API_KEY` (volitelně `GOOGLE_TTS_VOICES`) | cs-CZ, zpracování v EU (`eu-texttospeech.googleapis.com`) |
-| Edge TTS | – | Vlasta, Antonín; vždy k dispozici |
+Video se skládá z obrázků slidů, hlasového komentáře a zvukové stopy. Pro jeho vytvoření je potřeba LibreOffice, FFmpeg a Poppler (`pdftoppm`). Jejich umístění lze určit proměnnými `SOFFICE_PATH`, `FFMPEG_PATH`, `FFPROBE_PATH` a `PDFTOPPM_PATH`.
 
-Poskytovateli se posílá text komentáře (včetně názvu zákazníka z titulního slidu).
-Podrobné srovnání: [docs/hosting-and-voices.md](docs/hosting-and-voices.md).
+K dispozici jsou tyto hlasové služby:
 
-## Hosting
+- **Edge TTS** – české hlasy Vlasta a Antonín, bez API klíče.
+- **ElevenLabs** – při nastavení `ELEVENLABS_API_KEY` a `ELEVENLABS_VOICES="Název:id"`.
+- **Google Chirp 3 HD Premium** – české hlasy se objeví po nastavení `GOOGLE_TTS_API_KEY`; nabídku lze omezit přes `GOOGLE_TTS_VOICES`.
 
-### Netlify nestačí
+V dialogu **Exportovat → Video MP4** lze zvolený hlas vyzkoušet na vlastním textu do 500 znaků, bez generování celého videa. Při tvorbě MP4 se komentář odešle vybrané hlasové službě; může obsahovat i název zákazníka. PPTX hlasovou službu nepoužívá. Google API klíč patří pouze do prostředí backendu, nikdy do proměnné `VITE_*`. Podrobnosti nastavení Google Cloud a ceny jsou v [docs/hosting-and-voices.md](docs/hosting-and-voices.md).
 
-Aplikace má Node.js backend a pro video potřebuje LibreOffice a FFmpeg.
-Na Netlify by fungoval jen statický náhled – ne export videa, ne ukládání změn.
-Stejně tak Vercel.
+## Nasazení
 
-### Doporučený způsob: Docker
-
-V projektu je `Dockerfile` (Node + LibreOffice + FFmpeg + Poppler) a `render.yaml`.
+Součástí projektu je Docker image s Node.js, LibreOffice, FFmpeg a Popplerem. Na serveru připojte trvalý disk pro `DATA_DIR` a nastavte vlastní `USER_PASSWORD`, `ADMIN_PASSWORD` a `SESSION_SECRET`.
 
 ```bash
 docker build -t vema-presenter .
 docker run -p 8080:8080 \
-  -e USER_PASSWORD=heslo-obchodnika \
-  -e ADMIN_PASSWORD=heslo-admina \
-  -e SESSION_SECRET=$(openssl rand -hex 32) \
+  -e PORT=8080 \
+  -e USER_PASSWORD='heslo-obchodnika' \
+  -e ADMIN_PASSWORD='heslo-administratora' \
+  -e SESSION_SECRET='dlouhy-nahodny-retezec' \
+  -e DATA_DIR=/data \
   -v vema-data:/data \
   vema-presenter
 ```
 
-- `DATA_DIR=/data` je místo, kde leží `content.json`. Na Renderu/Railway je
-  potřeba připojit **persistent disk** na `/data`, jinak se změny po restartu
-  ztratí.
-- Všechny změny obsahu vidí **všichni uživatelé** stejné instance. Není to
-  per-user kopie. Když jeden obchodník upraví text, změní se všem.
-- Aplikace musí běžet za HTTPS (přihlašovací cookie). Nejjednodušší je VPS
-  s `deploy/docker-compose.yml` (Caddy zařídí certifikát automaticky).
-
-Podrobný průzkum hostingu a kvalitnějších hlasů: [docs/hosting-and-voices.md](docs/hosting-and-voices.md).
-
-### VPS (doporučeno)
-
-```bash
-cd deploy
-cp ../.env.example .env   # doplňte hesla, SESSION_SECRET a DOMAIN
-docker compose up -d --build
-```
-
-### Render
-
-1. Nahrajte projekt na GitHub.
-2. Render → **New → Blueprint** → vyberte repozitář s `render.yaml`.
-3. Nastavte `USER_PASSWORD` a `ADMIN_PASSWORD` (`SESSION_SECRET` se vygeneruje).
-4. U služby zapněte persistent disk `/data` (u placeného plánu).
-
-Video rendering je náročnější na CPU/RAM; pro pohodlné demo doporučuji alespoň
-1 GB RAM. Generování videa u 10 slidů trvá řádově desítky sekund až minuty.
-
-### Railway / Fly.io / firemní server
-
-Stejný Docker image. Připojte volume na `/data`, nastavte `USER_PASSWORD`, `ADMIN_PASSWORD` a
-`DATA_DIR=/data`.
-
-## Jak to funguje
-
-```
-                    KNIHA OBSAHU (data/content.json)
-                     30 modulů · texty · komentáře
-                                  │
-                    buildDeck(content, konfigurace)
-                                  │
-             ┌────────────────────┴────────────────────┐
-             │                                         │
-      NÁHLED V APLIKACI                        GENERÁTOR VÝSTUPŮ
-      React + SVG kolo                         │
-                                               ├─ PPTX (PptxGenJS + SVG kolo → PNG)
-                                               └─ MP4
-                                                   PPTX → LibreOffice → PDF → PNG
-                                                   → TTS (Edge) → FFmpeg
-```
-
-**Jedno místo pravdy.** Náhled, PPTX i video se skládají ze stejného modelu
-(`shared/model.js`) a stejného SVG kola (`shared/wheel.js`). Když se změní text
-nebo komentář, projeví se ve všech výstupech.
-
-### Proč takto
-
-- **Obsah není AI.** Obchodní nabídka musí obsahovat schválené informace.
-  AI používáme jen na převod hotového textu na hlas.
-- **Kolo oblastí, ne 30 segmentů.** Při 30 modulech by bylo kolo nepřehledné.
-  Kolo vybírá oblast, seznam upřesňuje moduly. Přidání nového modulu nic nerozbije.
-- **Ceny mimo moduly.** Odpovídá to originální nabídce i tomu, jak cenu počítá
-  Vema (počet uživatelů, varianta provozu, implementace).
-- **PPTX přes PptxGenJS.** Prezentace je plně editovatelná v PowerPointu.
-- **Video přes LibreOffice + FFmpeg.** Nejde o animovaný marketing, ale o
-  namluvenou prezentaci. Remotion dává smysl až pro skutečně animovaná videa.
-- **Edge TTS.** Kvalitní české hlasy bez API klíče. Pro produkci je vhodné
-  domluvit firemní Azure Speech (a ověřit firemní AI pravidla).
-
-## Ověřené technologie
-
-| Věc | Výsledek |
-|---|---|
-| Generování PPTX | ✅ 36 slidů (všechny moduly), otevřeno v LibreOffice |
-| Kolo jako SVG → PNG v PPTX | ✅ ostré, stejné jako v náhledu |
-| Poznámky řečníka | ✅ komentáře jsou v `notesSlides` |
-| České TTS | ✅ Vlasta i Antonín, bez API klíče |
-| PPTX → PDF → PNG | ✅ 1920×1080 na slide |
-| FFmpeg synchronizace | ✅ délka slidu = délka komentáře + pauza |
-| Výsledné MP4 | ✅ 1920×1080, H.264 + AAC, ukázka ~192 s / 5,7 MB |
-| Uložení obsahu | ✅ JSON, verze, záloha/import |
-| Produkční build | ✅ `npm run build && npm start` |
-| Přihlášení + role (obchodník/admin) | ✅ ověřeno (401/403 na API, UI) |
-| DATA_DIR | ✅ ověřeno |
-
-Ukázkové výstupy v `samples/`:
-
-- `VEMA-ukazka-nabidka.pptx`
-- `VEMA-ukazka-video.mp4`
+Před veřejným nasazením použijte HTTPS. Příklady pro Caddy a nasazení na Renderu jsou v `deploy/` a `render.yaml`.
 
 ## Struktura projektu
 
+```text
+src/                  React aplikace, generátor s živým náhledem a knihovna
+shared/model.js       sestavení společného modelu prezentace
+shared/layout.js      sazba textu a stránkování
+shared/modules.js     rozložení modulů, diagramů a ukázek
+shared/text.js        společné měření a zalamování textu
+server/               přihlášení, ukládání obsahu, PPTX, TTS a video
+data/content.json     aktuální knihovna obsahu
+data/content.seed.json výchozí obsah pro administrátorskou obnovu
+public/brand/         loga
+public/references/    volitelné sady referencí
+public/seyfor/        grafika a ukázky převzaté z předlohy v1.4
+test/deck.test.js     kontrola katalogu, přetečení, pořadí a exportu přes npm test
 ```
-data/
-  content.json        knihovna obsahu (editovatelná v aplikaci)
-  content.seed.json   výchozí data pro „Vrátit ukázková data“
-shared/
-  model.js            sestavení decku, šablony komentářů
-  wheel.js            kolo oblastí (náhled = export)
-  theme.js            barvy a rozměry
-server/
-  index.js            Express API, statický frontend
-  auth.js             přihlášení, role, podepsaná cookie
-  pptx.js             generátor PPTX
-  video.js            pipeline PPTX → PNG → TTS → MP4
-  tts.js              TTS: Edge, ElevenLabs, Google Chirp 3 HD
-  store.js            ukládání obsahu (DATA_DIR)
-src/
-  pages/Builder.tsx   4 kroky: zákazník → moduly → souhrn → export
-  pages/Admin.tsx     knihovna obsahu
-  pages/Help.tsx      vysvětlení, ceny, hosting
-  components/         kolo, renderer slidu
-public/
-  brand/              oficiální logo Vema (bílé i barevné)
-  references/         slidy s referencemi podle segmentu
-samples/              ukázkové výstupy
-Dockerfile            produkční image s LibreOffice a FFmpeg
-render.yaml           konfigurace pro Render
-```
-
-## Co je zjednodušené
-
-- Data jsou v JSON souboru, ne v databázi.
-- Přihlášení používá dvě sdílená hesla (obchodník/admin), ne osobní účty –
-  nevíme tedy, kdo konkrétně co změnil nebo exportoval.
-- Vzhled používá oficiální logo a barvy, ale finální fonty a detaily šablony
-  je potřeba doladit s Vema.
-- Video nemá animace, přechody ani hudbu. Je to čistá namluvená prezentace.
-- Není řešené verzování obsahu ani historie exportů.
-- TTS závisí na dostupnosti služby Microsoft Edge; pro produkci doporučuji
-  firemní Azure Speech.
-- Import existujícího PPTX (skládání originálních slidů) není implementovaný.
-
-## Další kroky
-
-1. Ověřit u Vema firemní pravidla pro TTS (Microsoft Edge / Azure).
-2. Doplnit konkrétního obchodníka a skutečný XLSX.
-4. Doplnit modul TRO, až budou podklady.
-5. Doladit finální fonty a grafické prvky.
-6. Nasadit demo (Render/Railway/firemní server) a otestovat na Windows.
-
-## Poznámka k podkladům
-
-- `Seyfor Vema v1.4.pptx` – zdroj modulů, textů, čísel a referenčních slidů.
-- `Nabídka VZOR prázdná.docx` – zdroj delších popisů modulů (včetně ODZ a JMHZ)
-  a struktury nabídky. Ceny v DOCX jsou ukázkové sazby; aplikace je záměrně
-  nebere jako ceny modulů.
