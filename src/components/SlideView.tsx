@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 type Box = { x: number; y: number; w: number; h: number };
 type Element = Box & (
   | { kind: "image"; src: string; alt: string }
@@ -19,10 +21,10 @@ function Draw({ element: e }: { element: Element }) {
   );
 }
 
-export function SlideView({ slide }: { slide: Slide }) {
+export const SlideView = memo(function SlideView({ slide }: { slide: Slide }) {
   return (
     <svg className="slide" role="img" aria-label={slide.elements.map(e => e.kind === "text" ? e.lines.join(" ") : e.kind === "image" ? e.alt : "").filter(Boolean).join(". ") || slide.title} viewBox="0 0 960 540" style={{ background: slide.background || "white" }}>
       {slide.elements.map((e, i) => <Draw key={i} element={e} />)}
     </svg>
   );
-}
+});

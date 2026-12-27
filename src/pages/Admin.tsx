@@ -1,8 +1,12 @@
-import { Sortable } from "../components/Sortable";
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import { Indicator, prefersReduced, timing, useDirection, useDirectionalSwap, useReduced, useSwap } from "../components/Motion";
+import { Sortable, useRowMotion } from "../components/Sortable";
 import { useEffect, useRef, useState } from "react";
 import { downloadBlob, resetContent, saveContent } from "../api";
 import { buildDeck, topicParts } from "../../shared/model.js";
-import { Action, move, Search, Switch, type Notify } from "../components/Controls";
+import { Action, move, Search, Switch, useConfirm, type Notify } from "../components/Controls";
 import { matchesTopic } from "../components/Offer";
 import { Preview, useSlideSelection, type Page } from "../components/Preview";
 import { Icon } from "../components/Icon";
@@ -39,11 +43,14 @@ function validate(c: Content) {
   buildDeck(c, { topicIds: c.topics.map(t => t.id), includeCompany: true });
 }
 
-export function Admin({ content, setContent, onDirtyChange, notify }: {
-  content: Content; setContent: (c: Content) => void; onDirtyChange: (v: boolean) => void; notify: Notify;
+export function Admin({ content, setContent, onDirtyChange, notify, className = "" }: {
+  content: Content; setContent: (c: Content) => void; onDirtyChange: (v: boolean) => void; notify: Notify; className?: string;
 }) {
+  const reduced = useReduced();
+  const confirm = useConfirm();
   const [draft, setDraft] = useState(content);
   const [tab, setTab] = useState(0);
+  const panel = useDirectionalSwap(tab);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const dirty = draft !== content;
@@ -60,7 +67,12 @@ export function Admin({ content, setContent, onDirtyChange, notify }: {
     setDraft({ ...draft, ...changes });
   } };
   async function save(reset = false) {
-    if (reset && !confirm("Nahradit celou sdílenou knihovnu výchozí verzí? Přijdete i o neuložené úpravy.")) return;
+    if (reset && !(await confirm({
+      title: "Obnovit výchozí knihovnu?",
+      message: "Nahradit celou sdílenou knihovnu výchozí verzí? Přijdete i o neuložené úpravy.",
+      confirmLabel: "Obnovit",
+      danger: true,
+    }))) return;
     setBusy(true);
     setError("");
     try {
@@ -72,48 +84,74 @@ export function Admin({ content, setContent, onDirtyChange, notify }: {
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
-  return <div className="route library">
+  return <div className={"route library" + (className ? " " + className : "")}>
     <div className="workbar">
       <h1>Knihovna obsahu</h1>
-      <span className="saved" role="status">{dirty ? "Neuložené změny" : "Sdílená knihovna"}</span>
+      <span className="saved" role="status">
+        <span className="status-label" key={String(dirty)}>{dirty ? "Neuložené změny" : "Sdílená knihovna"}</span>
+      </span>
       <div className="tools">
-        {dirty && <button className="btn" disabled={busy} onClick={() => {
-          if (confirm("Zahodit všechny neuložené úpravy?")) { setDraft(content); setError(""); }
-        }}>Zahodit</button>}
-        <button className="btn primary" disabled={!dirty || busy} onClick={() => save()}><Icon name="save" />{busy ? "Ukládám…" : "Uložit"}</button>
+        <AnimatePresence initial={false}>
+          {dirty && <motion.button className="btn" disabled={busy}
+            initial={reduced ? false : { opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.94, transition: reduced ? { duration: 0 } : timing.exit }}
+            transition={timing.enter} onClick={async () => {
+              if (await confirm({
+                title: "Zahodit úpravy?",
+                message: "Zahodit všechny neuložené úpravy?",
+                confirmLabel: "Zahodit",
+                danger: true,
+              })) { setDraft(content); setError(""); }
+            }}>Zahodit</motion.button>}
+        </AnimatePresence>
+        <button className="btn primary" disabled={!dirty || busy} onClick={() => save()}>
+          {busy ? <><span className="spinner" />Ukládám…</> : <><Icon name="save" />Uložit</>}
+        </button>
       </div>
     </div>
     {error && <p className="error" role="alert">{error}</p>}
-    <nav className="tabs" aria-label="Části knihovny">
+    <motion.nav layoutScroll className="tabs" aria-label="Části knihovny">
       {tabs.map((name, i) => <button key={i} aria-current={tab === i ? "page" : undefined}
-        onClick={e => { setTab(i); e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}>{name}</button>)}
-    </nav>
+        onClick={e => {
+          setTab(i);
+          e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest", behavior: prefersReduced() ? "instant" : "smooth" });
+        }}>
+        {name}{i === tab && <Indicator group="library" />}
+      </button>)}
+    </motion.nav>
     <label className="library-section">Část knihovny
       <select value={tab} onChange={e => setTab(Number(e.target.value))}>
         {tabs.map((name, i) => <option key={i} value={i}>{name}</option>)}
       </select>
     </label>
-    <div className="library-body" inert={busy} key={tab}>
-      {tab === 0 && <Catalog {...editor} />}
-      {tab === 1 && <Company {...editor} />}
-      {tab > 1 && <div className="scroll"><div className="sheet stack">
+    <AnimatePresence mode="wait" initial={false} custom={panel.direction}>
+      <motion.div {...panel.motionProps} className="library-body" inert={busy} key={tab}>
+        {tab === 0 && <Catalog {...editor} />}
+        {tab === 1 && <Company {...editor} />}
         {tab === 2 && <Texts {...editor} />}
-        {tab === 3 && <References {...editor} />}
-        {tab === 4 && <People {...editor} />}
-        {tab === 5 && <Backup {...editor} reset={() => save(true)} />}
-      </div></div>}
-    </div>
+        {tab > 2 && <div className="scroll"><div className="sheet stack">
+          {tab === 3 && <References {...editor} />}
+          {tab === 4 && <People {...editor} />}
+          {tab === 5 && <Backup {...editor} reset={() => save(true)} />}
+        </div></div>}
+      </motion.div>
+    </AnimatePresence>
   </div>;
 }
 
-function Proof({ slides }: { slides: Page[] }) {
+function Proof({ slides, current: controlled, onPick, direction }: {
+  slides: Page[]; current?: Page; onPick?: (slide: Page) => void; direction?: number;
+}) {
   const { current, setPageId } = useSlideSelection(slides);
   if (!slides.length) return <p className="empty">Pro náhled doplňte obsah.</p>;
-  return <div className="proof"><Preview compact slides={slides} current={current}
-    onPick={s => setPageId(s.id)} /></div>;
+  const active = controlled && slides.includes(controlled) ? controlled : current;
+  return <Preview compact slides={slides} current={active} onPick={s => { setPageId(s.id); onPick?.(s); }}
+    slideDirection={direction} />;
 }
 
 function Catalog({ draft, edit }: Editor) {
+  const confirm = useConfirm();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(draft.topics[0]?.id);
   const [partId, setPartId] = useState("main");
@@ -143,6 +181,11 @@ function Catalog({ draft, edit }: Editor) {
     else update({ parts: parts.map(p => p === part ? { ...p, ...patch } : p) });
   }
   const active = part === topic ? "main" : part.id;
+  const moduleFields = useSwap();
+  const partFields = useSwap();
+  const orderKey = Math.max(0, draft.topics.findIndex(t => t.id === topic?.id)) * 1000 +
+    Math.max(0, topic ? topicParts(topic).findIndex(p => p.id === active) : 0);
+  const proofDirection = useDirection(orderKey);
   const pages = topic ? buildDeck({ ...draft, topics: [{ ...topic, enabled: true }] }, {
     topicIds: [topic.id], partIds: { [topic.id]: [active] },
     includeCompany: false, includeOverview: false, includeSummary: false, includeContact: false,
@@ -165,7 +208,7 @@ function Catalog({ draft, edit }: Editor) {
       </div>
       <button className="btn" onClick={create}><Icon name="plus" />Přidat modul</button>
     </aside>
-    {topic && <div className="editing" key={topic.id}>
+    {topic && <div className="editing">
       <div className="sheet stack">
         <div className="mobile-tools"><button className="text-button back" onClick={() => {
           setListing(true);
@@ -177,57 +220,76 @@ function Catalog({ draft, edit }: Editor) {
         <div className="line"><h2>Úpravy modulu</h2>
           <Switch label="V generátoru" checked={topic.enabled !== false} onChange={enabled => update({ enabled })} />
         </div>
-        <label>Název modulu<input ref={field} value={topic.title} onChange={e => update({ title: e.target.value })} /></label>
-        <label>Skupina<select value={topic.categoryId} onChange={e => update({ categoryId: e.target.value })}>
-          {draft.categories.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-        </select></label>
-        <div className="rule line">
-          <h3>Části modulu</h3>
-          <button className="text-button" onClick={() => {
-            const key = "cast-" + id();
-            update({ parts: [...parts, { id: key, partLabel: "Nová část", bullets: [] }] });
-            setPartId(key);
-          }}><Icon name="plus" />Přidat část</button>
-        </div>
-        <div className="part-list">
-          {topicParts(topic).map((p, i) => <button aria-pressed={p.id === active} key={p.id}
-            onClick={() => setPartId(p.id)}>{i + 1}. {p.partLabel || "Část bez názvu"}</button>)}
-        </div>
-        {part.sourceSlide && <p className="muted">Podklad ze snímku {part.sourceSlide} původní prezentace</p>}
-        <label>Název části ve výběru<input value={part.partLabel || ""} placeholder="Popis" onChange={e => change({ partLabel: e.target.value })} /></label>
-        <label>Podtitul na snímku<input value={part.subtitle || ""} onChange={e => change({ subtitle: e.target.value })} /></label>
-        <label>Popis<textarea rows={2} value={part.description || ""} onChange={e => change({ description: e.target.value })} /></label>
-        <Bullets key={active} part={part} change={change} />
-        <label>Komentář k videu<textarea rows={5} value={part.narration || ""} placeholder="Bez komentáře se přečte popis."
-          onChange={e => change({ narration: e.target.value })} /></label>
-        <div className="line rule">
-          <button className="text-button danger" onClick={() => {
-            if (!confirm("Odebrat celý modul včetně všech částí?")) return;
-            edit({ topics: draft.topics.filter(t => t !== topic) });
-            setListing(true);
-            setPartId("main");
-          }}><Icon name="trash" />Odebrat modul</button>
-          {part !== topic && <button className="text-button danger" onClick={() => {
-            if (!confirm("Odebrat tuto část?")) return;
-            update({ parts: parts.filter(p => p !== part) });
-            setPartId("main");
-          }}>Odebrat část</button>}
-        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={topic.id} className="stack module-fields" {...moduleFields}>
+            <label>Název modulu<input ref={field} value={topic.title} onChange={e => update({ title: e.target.value })} /></label>
+            <label>Skupina<select value={topic.categoryId} onChange={e => update({ categoryId: e.target.value })}>
+              {draft.categories.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+            </select></label>
+            <div className="rule line">
+              <h3>Části modulu</h3>
+              <button className="text-button" onClick={() => {
+                const key = "cast-" + id();
+                update({ parts: [...parts, { id: key, partLabel: "Nová část", bullets: [] }] });
+                setPartId(key);
+              }}><Icon name="plus" />Přidat část</button>
+            </div>
+            <div className="part-list">
+              {topicParts(topic).map((p, i) => <button aria-pressed={p.id === active} key={p.id}
+                onClick={() => setPartId(p.id)}>{i + 1}. {p.partLabel || "Část bez názvu"}</button>)}
+            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div className="stack part-fields" key={active} {...partFields}>
+                <label>Název části ve výběru<input value={part.partLabel || ""} placeholder="Popis" onChange={e => change({ partLabel: e.target.value })} /></label>
+                <label>Podtitul na snímku<input value={part.subtitle || ""} onChange={e => change({ subtitle: e.target.value })} /></label>
+                <label>Popis<textarea rows={2} value={part.description || ""} onChange={e => change({ description: e.target.value })} /></label>
+                <Bullets part={part} change={change} />
+                <label>Komentář k videu<textarea rows={5} value={part.narration || ""} placeholder="Bez komentáře se přečte popis."
+                  onChange={e => change({ narration: e.target.value })} /></label>
+              </motion.div>
+            </AnimatePresence>
+            <div className="line rule">
+              <button className="text-button danger" onClick={async () => {
+                if (!(await confirm({
+                  title: "Odebrat modul?",
+                  message: "Odebrat celý modul včetně všech částí?",
+                  confirmLabel: "Odebrat modul",
+                  danger: true,
+                }))) return;
+                edit({ topics: draft.topics.filter(t => t !== topic) });
+                setListing(true);
+                setPartId("main");
+              }}><Icon name="trash" />Odebrat modul</button>
+              {part !== topic && <button className="text-button danger" onClick={async () => {
+                if (!(await confirm({
+                  title: "Odebrat část?",
+                  message: "Odebrat tuto část?",
+                  confirmLabel: "Odebrat část",
+                  danger: true,
+                }))) return;
+                update({ parts: parts.filter(p => p !== part) });
+                setPartId("main");
+              }}>Odebrat část</button>}
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>}
-    {topic && <Proof key={topic.id + active} slides={pages} />}
+    {topic && <div className="proof"><Proof slides={pages} direction={proofDirection} /></div>}
   </div>;
 }
 
 function Bullets({ part, change }: { part: TopicPart; change: (patch: Partial<TopicPart>) => void }) {
   const { bullets } = part;
+  const rows = useRowMotion(bullets.length);
   function insert(i: number) {
+    rows.prepare(i);
     const copy = bullets.slice();
     copy.splice(i, 0, "");
     change({ bullets: copy });
     requestAnimationFrame(() => document.querySelectorAll<HTMLTextAreaElement>(".bullet textarea")[i]?.focus());
   }
-  return <div className="bullets">
+  return <div className="bullets" ref={rows.container}>
     <div className="line"><h3>Obsah snímku</h3><button className="text-button" onClick={() => insert(bullets.length)}><Icon name="plus" />Přidat řádek</button></div>
     <Sortable labels={bullets.map((b, i) => (typeof b === "string" ? b : b.text).slice(0, 60) || "Řádek " + (i + 1))}
       onMove={(from, to) => change({ bullets: move(bullets, from, to) })}>
@@ -244,7 +306,10 @@ function Bullets({ part, change }: { part: TopicPart; change: (patch: Partial<To
             <option value="0">Odrážka</option><option value="1">Pododrážka</option><option value="2">3. úroveň</option><option value="-1">Odstavec</option>
           </select>
           <Action icon="plus" label={"Vložit pod řádek " + (i + 1)} onClick={() => insert(i + 1)} />
-          <Action icon="close" label={"Odebrat řádek " + (i + 1)} onClick={() => change({ bullets: bullets.filter((_, j) => i !== j) })} />
+          <Action icon="close" label={"Odebrat řádek " + (i + 1)} onClick={() => {
+            rows.prepare(i);
+            change({ bullets: bullets.filter((_, j) => i !== j) });
+          }} />
         </div>
         <textarea rows={2} aria-label={"Text řádku " + (i + 1)} value={row.text} onChange={e => update({ text: e.target.value })} />
       </div>;
@@ -253,10 +318,12 @@ function Bullets({ part, change }: { part: TopicPart; change: (patch: Partial<To
   </div>;
 }
 
-function Pairs({ label, items, update }: { label: string; items: string[][]; update: (items: string[][]) => void }) {
+function Pairs({ label, items, update, onFocus }: {
+  label: string; items: string[][]; update: (items: string[][]) => void; onFocus?: () => void;
+}) {
   const [raw, setRaw] = useState<string>();
   return <label>{label}<textarea rows={5} value={raw ?? items.map(pair => pair.join(" | ")).join("\n")}
-    onBlur={() => setRaw(undefined)} onChange={e => {
+    onFocus={onFocus} onBlur={() => setRaw(undefined)} onChange={e => {
       setRaw(e.target.value);
       update(e.target.value.split("\n").filter(line => line.trim()).map(line => {
         const [first, ...rest] = line.split("|");
@@ -269,38 +336,90 @@ function Company({ draft, edit }: Editor) {
   const c = draft.company;
   const change = (patch: Partial<typeof c>) => edit({ company: { ...c, ...patch } });
   const pages = buildDeck(draft, { includeCompany: true }).slides.filter(s => s.type === "company");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const current = pages[Math.min(activeIndex, Math.max(0, pages.length - 1))];
+  function show(match: (slide: Page) => boolean, fallbackFirst = false) {
+    const i = pages.findIndex(match);
+    if (i >= 0) setActiveIndex(i);
+    else if (fallbackFirst) setActiveIndex(0);
+  }
+  const sectionTitles = {
+    divisions: "Divize společnosti Seyfor",
+    bullets: "Pobočky a kapacity",
+    industries: "Zákazníci dle odvětví",
+  } as const;
   return <div className="company">
     <div className="editing"><div className="sheet stack">
       <h2>O společnosti</h2>
-      <label>Nadpis<input value={c.title} onChange={e => change({ title: e.target.value })} /></label>
-      <label>Úvodní odstavce<textarea rows={4} value={c.paragraphs.join("\n\n")} onChange={e => change({ paragraphs: e.target.value.split("\n\n") })} /></label>
+      <label>Nadpis<input value={c.title} onFocus={() => show(s => s.title === c.title, true)} onChange={e => change({ title: e.target.value })} /></label>
+      <label>Úvodní odstavce<textarea rows={4} value={c.paragraphs.join("\n\n")} onFocus={() => show(s => s.title === c.title, true)} onChange={e => change({ paragraphs: e.target.value.split("\n\n") })} /></label>
       <p className="muted">Každá položka patří na vlastní řádek. Název a popis oddělte znakem |.</p>
       <Pairs label="Časová osa (rok | událost)" items={c.timeline.map(r => [r.year, r.text])}
+        onFocus={() => show(s => s.title === c.title, true)}
         update={rows => change({ timeline: rows.map(([year, text]) => ({ year, text })) })} />
+      <label>Divize<textarea rows={6} value={(c.divisions || []).join("\n")}
+        onFocus={() => show(s => s.title === sectionTitles.divisions)}
+        onChange={e => change({ divisions: e.target.value.split("\n") })} /></label>
       <Pairs label="Údaje o Vemě (hodnota | popis)" items={c.stats.map(r => [r.value, r.label])}
+        onFocus={() => show(s => s.title === "Vema")}
         update={rows => change({ stats: rows.map(([value, label]) => ({ value, label })) })} />
-      {(["divisions", "bullets", "industries"] as const).map((key, i) => <label key={key}>{["Divize", "Pobočky a kapacity", "Odvětví"][i]}
-        <textarea rows={6} value={(c[key] || []).join("\n")} onChange={e => change({ [key]: e.target.value.split("\n") })} />
-      </label>)}
+      <label>Pobočky a kapacity<textarea rows={6} value={(c.bullets || []).join("\n")}
+        onFocus={() => show(s => s.title === sectionTitles.bullets)}
+        onChange={e => change({ bullets: e.target.value.split("\n") })} /></label>
+      <label>Odvětví<textarea rows={6} value={(c.industries || []).join("\n")}
+        onFocus={() => show(s => s.title === sectionTitles.industries)}
+        onChange={e => change({ industries: e.target.value.split("\n") })} /></label>
     </div></div>
-    <Proof slides={pages} />
+    <div className="proof"><Proof slides={pages} current={current} onPick={s => setActiveIndex(pages.indexOf(s))} /></div>
   </div>;
 }
 
 function Texts({ draft, edit }: Editor) {
-  const labels = { cover: "Titulní snímek", overview: "Přehled modulů", company: "Vema v číslech",
-    references: "Reference", summary: "Souhrn", contact: "Kontakt a závěr" };
-  return <>
-    <h2>Texty v prezentaci</h2>
-    <label>Další kroky (každý na vlastní řádek)<textarea rows={5} value={draft.settings.nextSteps.join("\n")}
-      onChange={e => edit({ settings: { ...draft.settings, nextSteps: e.target.value.split("\n") } })} /></label>
-    <label>Volitelná patička snímků<input value={draft.brand.footer || ""} onChange={e => edit({ brand: { ...draft.brand, footer: e.target.value } })} /></label>
-    <h2 className="rule">Komentáře k videu</h2>
-    <p className="muted">{"Z nabídky se doplní {customer}, {salesperson}, {date}, {validUntil}, {topics}, {categories}, {count} a {modules}. Pro reference lze použít i {sector}."}</p>
-    {Object.entries(labels).map(([key, title]) => <label key={key}>{title}
-      <textarea rows={3} value={draft.narrations[key] || ""} onChange={e => edit({ narrations: { ...draft.narrations, [key]: e.target.value } })} />
-    </label>)}
-  </>;
+  const labels = { cover: "Titulní snímek", company: "Vema v číslech", references: "Reference",
+    overview: "Přehled modulů", summary: "Souhrn", contact: "Kontakt a závěr" };
+  const topicIds = draft.topics.filter(t => t.enabled !== false).map(t => t.id);
+  const referenceIds = draft.sectors.filter(s => draft.referenceImages[s.id]).map(s => s.id);
+  const pages = buildDeck(draft, {
+    topicIds, referenceIds, includeCompany: true, includeOverview: true, includeSummary: true, includeContact: true,
+  }).slides.filter(s => ["cover", "overview", "company", "references", "summary", "contact_extra", "contact"].includes(s.type));
+  const [activeIndex, setActiveIndex] = useState(0);
+  const current = pages[Math.min(activeIndex, Math.max(0, pages.length - 1))];
+  function show(match: (slide: Page) => boolean) {
+    const i = pages.findIndex(match);
+    if (i >= 0) setActiveIndex(i);
+  }
+  function showNarration(key: string) {
+    if (key === "company") {
+      const i = pages.findIndex(s => s.type === "company" && s.title === "Vema");
+      const j = i >= 0 ? i : pages.findIndex(s => s.type === "company");
+      if (j >= 0) setActiveIndex(j);
+      return;
+    }
+    show(s => s.type === key);
+  }
+  function showNextSteps() {
+    const i = pages.findIndex(s => s.type === "contact_extra");
+    const j = i >= 0 ? i : pages.findIndex(s => s.type === "contact");
+    if (j >= 0) setActiveIndex(j);
+  }
+  return <div className="company">
+    <div className="editing"><div className="sheet stack">
+      <h2>Texty v prezentaci</h2>
+      <label>Další kroky (každý na vlastní řádek)<textarea rows={5} value={draft.settings.nextSteps.join("\n")}
+        onFocus={showNextSteps}
+        onChange={e => edit({ settings: { ...draft.settings, nextSteps: e.target.value.split("\n") } })} /></label>
+      <label>Volitelná patička všech snímků<input value={draft.brand.footer || ""}
+        onFocus={() => show(s => s.type === "cover")}
+        onChange={e => edit({ brand: { ...draft.brand, footer: e.target.value } })} /></label>
+      <h2 className="rule">Komentáře k videu</h2>
+      <p className="muted">{"Z nabídky se doplní {customer}, {salesperson}, {date}, {validUntil}, {topics}, {categories}, {count} a {modules}. Pro reference lze použít i {sector}."}</p>
+      {Object.entries(labels).map(([key, title]) => <label key={key}>{title}
+        <textarea rows={3} value={draft.narrations[key] || ""} onFocus={() => showNarration(key)}
+          onChange={e => edit({ narrations: { ...draft.narrations, [key]: e.target.value } })} />
+      </label>)}
+    </div></div>
+    <div className="proof"><Proof slides={pages} current={current} onPick={s => setActiveIndex(pages.indexOf(s))} /></div>
+  </div>;
 }
 
 function References({ draft, edit }: Editor) {
@@ -319,26 +438,65 @@ function References({ draft, edit }: Editor) {
 }
 
 function People({ draft, edit }: Editor) {
+  const reduced = useReduced();
+  const confirm = useConfirm();
+  const list = useRef<HTMLDivElement>(null);
+  const [entering, setEntering] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
   const people = draft.salespeople;
   const fields = { name: "Jméno", role: "Pozice", phone: "Telefon", email: "E-mail", note: "Interní poznámka" };
+  function add() {
+    const nextId = id();
+    edit({ salespeople: [...people, { id: nextId, name: "", phone: "", role: "", email: "" }] });
+    setEntering(nextId);
+    window.setTimeout(() => setEntering(current => current === nextId ? null : current), 260);
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>(".person:last-child input")?.focus());
+  }
+  async function remove(p: typeof people[number]) {
+    if (removing) return;
+    if (!(await confirm({
+      title: "Odebrat obchodníka?",
+      message: "Odebrat obchodníka " + p.name + "?",
+      confirmLabel: "Odebrat obchodníka",
+      danger: true,
+    }))) return;
+    const target = list.current?.querySelector<HTMLFieldSetElement>(`fieldset[data-id="${p.id}"]`);
+    if (!target || reduced) {
+      edit({ salespeople: people.filter(v => v !== p) });
+      return;
+    }
+    setRemoving(p.id);
+    const fields = Array.from(list.current?.children || []);
+    const hasNext = fields.indexOf(target) < fields.length - 1;
+    const sheet = list.current?.parentElement;
+    const gap = sheet ? parseFloat(getComputedStyle(sheet).rowGap) || 0 : 0;
+    const height = target.offsetHeight;
+    target.style.overflow = "hidden";
+    target.style.pointerEvents = "none";
+    const animation = target.animate([
+      { height: `${height}px`, marginBottom: "0px", opacity: 1 },
+      { height: "0px", marginBottom: `${hasNext ? -gap : 0}px`, opacity: 0 },
+    ], { duration: 240, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+    try { await animation.finished; } catch { /* cancelled */ }
+    edit({ salespeople: people.filter(v => v !== p) });
+    setRemoving(null);
+  }
   return <>
-    <div className="line"><h2>Obchodníci</h2><button className="btn" onClick={() => {
-      edit({ salespeople: [...people, { id: id(), name: "", phone: "", role: "", email: "" }] });
-      requestAnimationFrame(() => document.querySelector<HTMLInputElement>(".person:last-child input")?.focus());
-    }}><Icon name="plus" />Přidat</button></div>
-    {people.map(p => <fieldset className="person" key={p.id}>
-      <legend>{p.name || "Nový obchodník"}</legend>
-      {(Object.keys(fields) as (keyof typeof fields)[]).map(key => <label key={key}>{fields[key]}
-        <input value={p[key] || ""} onChange={e => edit({ salespeople: people.map(v => v === p ? { ...p, [key]: e.target.value } : v) })} />
-      </label>)}
-      <button className="text-button danger" disabled={people.length === 1} onClick={() => {
-        if (confirm("Odebrat kontakt " + p.name + "?")) edit({ salespeople: people.filter(v => v !== p) });
-      }}><Icon name="trash" />Odebrat kontakt</button>
-    </fieldset>)}
+    <div className="line"><h2>Obchodníci</h2><button className="btn" onClick={add}><Icon name="plus" />Přidat</button></div>
+    <div className="contents" ref={list}>
+      {people.map(p => <fieldset className={"person" + (p.id === entering ? " person-enter" : "")} key={p.id} data-id={p.id}>
+        <legend>{p.name || "Nový obchodník"}</legend>
+        {(Object.keys(fields) as (keyof typeof fields)[]).map(key => <label key={key}>{fields[key]}
+          <input value={p[key] || ""} onChange={e => edit({ salespeople: people.map(v => v === p ? { ...p, [key]: e.target.value } : v) })} />
+        </label>)}
+        <button className="text-button danger" disabled={people.length === 1} onClick={() => remove(p)}><Icon name="trash" />Odebrat obchodníka</button>
+      </fieldset>)}
+    </div>
   </>;
 }
 
 function Backup({ draft, edit, reset }: Editor & { reset: () => void }) {
+  const confirm = useConfirm();
   const [message, setMessage] = useState("");
   return <>
     <h2>Záloha knihovny</h2>
@@ -351,12 +509,16 @@ function Backup({ draft, edit, reset }: Editor & { reset: () => void }) {
       try {
         const data = JSON.parse(await file.text());
         validate(data);
-        if (!confirm("Nahradit rozpracovanou knihovnu obsahem zálohy?")) return;
+        if (!(await confirm({
+          title: "Načíst zálohu?",
+          message: "Nahradit rozpracovanou knihovnu obsahem zálohy?",
+          confirmLabel: "Načíst zálohu",
+        }))) return;
         edit(data);
         setMessage("Záloha je načtená. Zkontrolujte obsah a uložte změny.");
       } catch { setMessage("Záloha není platná. Vyberte soubor JSON z této aplikace."); }
     }} /></label>
-    <p role="status">{message}</p>
+    <p role="status" key={message}>{message}</p>
     <h3 className="rule">Obnovení výchozího obsahu</h3>
     <p>Po potvrzení se obsah okamžitě přepíše pro všechny uživatele.</p>
     <button className="btn danger" onClick={reset}>Obnovit výchozí knihovnu</button>

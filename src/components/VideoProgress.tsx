@@ -40,7 +40,9 @@ export function VideoProgress({ job, frames, started, connection }: {
   const percent = Math.floor(job.progress);
   return <section className="video-progress" aria-label="Vytváření videa">
     <div className="line"><strong>{percent} %</strong><span>Uplynulo {time(elapsed / 1000)}</span></div>
-    <progress max={100} value={job.progress} aria-label="Celkový postup" />
+    <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-label="Celkový postup">
+      <div style={{ transform: `scaleX(${job.progress / 100})` }} />
+    </div>
     <ol>
       {phases.slice(0, 4).map(([id, label], i) => <li key={id} className={i < current ? "complete" : i === current ? "now" : ""}
         aria-current={i === current ? "step" : undefined}>
@@ -50,7 +52,7 @@ export function VideoProgress({ job, frames, started, connection }: {
             {id === "render" && job.current && <span>{job.completed} / {job.count} hotovo</span>}
           </div>
           {i === current && <div className="current-frame" role="status" aria-atomic="true">
-            {frame && <div aria-hidden="true"><SlideView slide={frame} /></div>}
+            {frame && <div key={job.current} aria-hidden="true"><SlideView slide={frame} /></div>}
             <div>
               {job.phase === "render" && <strong>Snímek {job.current} · {job.title}</strong>}
               <p>{connection ? "Obnovuji připojení k serveru…" : job.step}</p>

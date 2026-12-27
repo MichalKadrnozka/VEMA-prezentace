@@ -26,7 +26,7 @@ export function Login({ onLogin }: { onLogin: (role: Role) => void }) {
           value={password} onChange={e => { setPassword(e.target.value); setError(""); }} />
       </label>
       {error && <p className="error" id="login-error" role="alert">{error}</p>}
-      <button className="btn primary" disabled={busy}>{busy ? "Přihlašuji…" : "Přihlásit se"}<Icon name="arrow-right" /></button>
+      <button className="btn primary" disabled={busy}>{busy ? "Přihlašuji…" : "Přihlásit se"}{busy ? <span className="spinner" /> : <Icon name="arrow-right" />}</button>
     </form>
   </main>;
 }

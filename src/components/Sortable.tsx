@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { prefersReduced, timing } from "./Motion";
 import { Modal } from "./Controls";
 import { Icon } from "./Icon";
 
@@ -13,6 +14,39 @@ type Props = {
   children: (index: number, handle: ReactNode) => ReactNode;
 };
 
+// Only measure the edited row. The remaining rows move by its height,
+// independently of the transforms used for drag and drop.
+export function useRowMotion(count: number) {
+  const container = useRef<HTMLDivElement>(null);
+  const pending = useRef<{ index: number; count: number; height: number } | null>(null);
+
+  function prepare(index: number) {
+    if (prefersReduced()) return;
+    const row = container.current?.querySelectorAll<HTMLElement>(".sort-row")[index];
+    pending.current = { index, count, height: row?.offsetHeight ?? 0 };
+  }
+
+  useLayoutEffect(() => {
+    const edit = pending.current;
+    pending.current = null;
+    if (!edit || !container.current || prefersReduced()) return;
+    const rows = container.current.querySelectorAll<HTMLElement>(".sort-row");
+    const inserted = count > edit.count;
+    const offset = inserted ? -rows[edit.index].offsetHeight : edit.height;
+    if (inserted) {
+      rows[edit.index].animate([
+        { opacity: 0, translate: "0 -6px" },
+        { opacity: 1, translate: "none" },
+      ], timing.settle);
+    }
+    for (let i = edit.index + Number(inserted); i < rows.length; i++) {
+      rows[i].animate([{ translate: `0 ${offset}px` }, { translate: "none" }], timing.settle);
+    }
+  }, [count]);
+
+  return { container, prepare };
+}
+
 // Keep the form and preview unchanged until drop. Neighbours slide into the
 // gap using the measured height of the dragged row (including multiline text).
 export function Sortable({ labels, onMove, children }: Props) {
@@ -23,10 +57,12 @@ export function Sortable({ labels, onMove, children }: Props) {
   const [message, announce] = useState("");
   const [choose, setChoose] = useState<number>();
   const [position, setPosition] = useState(0);
+  const pendingMove = useRef<number | undefined>(undefined);
 
   function begin(from: number, start = 0, pointer?: number) {
     const root = list.current!;
     const rows = Array.from(root.children) as HTMLElement[];
+    rows.forEach(row => row.getAnimations().forEach(animation => animation.cancel()));
     const state = { from, to: from, start, y: start, pointer, rows, origin: root.getBoundingClientRect().top, started: false };
     drag.current = state;
     skipClick.current = false;
@@ -99,8 +135,8 @@ export function Sortable({ labels, onMove, children }: Props) {
       rows.forEach((row, i) => {
         const delta = previous[i] - row.getBoundingClientRect().top;
         row.style.transition = "";
-        if (delta && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          row.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], { duration: 180, easing: "ease-out" });
+        if (delta && !prefersReduced()) {
+          row.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], timing.settle);
         }
       });
       const handle = rows[to]?.querySelector<HTMLElement>(".grip");
@@ -173,20 +209,25 @@ export function Sortable({ labels, onMove, children }: Props) {
       {labels.map((_, i) => <div key={i} className="sort-row">{children(i, handle(i))}</div>)}
     </div>
     <span className="sr" role="status">{message}</span>
-    {choose !== undefined && <Modal title="Změnit pořadí" close={() => setChoose(undefined)}>
+    <Modal open={choose !== undefined} title="Změnit pořadí" close={() => setChoose(undefined)} onExited={() => {
+      const from = pendingMove.current;
+      if (from === undefined) return;
+      pendingMove.current = undefined;
+      const d = begin(from);
+      d.started = true;
+      d.to = position;
+      finish();
+    }}>
       <div className="stack">
-        <p>{labels[choose]}</p>
+        <p>{choose !== undefined && labels[choose]}</p>
         <label>Nová pozice<select value={position} onChange={e => setPosition(Number(e.target.value))}>
           {labels.map((label, i) => <option key={i} value={i}>{i + 1}. {label}</option>)}
         </select></label>
         <button className="btn primary" onClick={() => {
-          const d = begin(choose);
-          d.started = true;
-          d.to = position;
+          pendingMove.current = choose;
           setChoose(undefined);
-          finish();
         }}>Přesunout</button>
       </div>
-    </Modal>}
+    </Modal>
   </>;
 }

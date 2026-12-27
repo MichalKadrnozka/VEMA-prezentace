@@ -1,7 +1,8 @@
-import { Sortable } from "./Sortable";
+import { Disclosure } from "./Motion";
+import { Sortable, useRowMotion } from "./Sortable";
 import { useState } from "react";
 import { selectedParts, topicParts, formatDateCs } from "../../shared/model.js";
-import { Action, fold, move, Search, Switch } from "./Controls";
+import { Action, Check, fold, move, PresenceAction, Search, Switch } from "./Controls";
 import { Icon } from "./Icon";
 import type { BuilderCfg, Content, Topic, TopicPart } from "../types";
 
@@ -41,9 +42,9 @@ export function Offer({ content, cfg, patch }: Props) {
     </div>
     <div className="quick">
       <span id="validity-help">Od vystavení</span>
-      {[14, 30, 60].map(days => <button key={days} className="text-button" disabled={!cfg.date}
+      {[14, 30, 60].map(days => <button key={days} className="text-button" disabled={!cfg.date} aria-pressed={!!cfg.date && cfg.validUntil === addDays(cfg.date, days)}
         onClick={() => patch({ validUntil: addDays(cfg.date, days) }, "cover")}>+{days} dní</button>)}
-      {cfg.validUntil && <Action label="Zrušit platnost" icon="close" onClick={() => patch({ validUntil: "" }, "cover")} />}
+      <PresenceAction show={!!cfg.validUntil} label="Zrušit platnost" icon="close" onClick={() => patch({ validUntil: "" }, "cover")} />
     </div>
     {invalid && <p className="error" role="alert" id="validity-error">Platnost končí před vystavením nabídky.</p>}
     <fieldset className="divider">
@@ -54,8 +55,8 @@ export function Offer({ content, cfg, patch }: Props) {
           const index = cfg.referenceIds.indexOf(s.id);
           const missing = !content.referenceImages[s.id];
           return <label key={s.id} className="check">
-            <input type="checkbox" checked={index >= 0} disabled={missing && index < 0}
-              onChange={e => patch({ referenceIds: e.target.checked ? [...cfg.referenceIds, s.id] : cfg.referenceIds.filter(id => id !== s.id) }, e.target.checked ? "references" : undefined, s.id)} />
+            <Check checked={index >= 0} disabled={missing && index < 0}
+              onChange={checked => patch({ referenceIds: checked ? [...cfg.referenceIds, s.id] : cfg.referenceIds.filter(id => id !== s.id) }, checked ? "references" : undefined, s.id)} />
             {s.short}{missing ? " (chybí obrázek)" : index >= 0 && <small>{index + 1}.</small>}
           </label>;
         })}
@@ -124,9 +125,9 @@ export function Modules({ cfg, content, patch }: Props) {
           return <div className="module" key={t.id}>
             <div className="line">
               <label className="check">
-                <input type="checkbox" checked={checked.length === parts.length} ref={el => { if (el) el.indeterminate = partial; }}
-                  onChange={e => {
-                    toggle([t.id], e.target.checked);
+                <Check checked={checked.length === parts.length} indeterminate={partial}
+                  onChange={value => {
+                    toggle([t.id], value);
                     if (parts.length > 1) setExpanded({ ...expanded, [t.id]: true });
                   }} />
                 {t.title}
@@ -136,10 +137,10 @@ export function Modules({ cfg, content, patch }: Props) {
                 {checked.length} z {parts.length}<Icon name="chevron-down" />
               </button>}
             </div>
-            {parts.length > 1 && open && <div className="subparts">
-              {parts.map(p => <label key={p.id} className="check"><input type="checkbox" checked={checked.includes(p.id)}
-                onChange={e => togglePart(t, p.id, e.target.checked, checked)} />{p.partLabel || "Část bez názvu"}</label>)}
-            </div>}
+            {parts.length > 1 && <Disclosure open={open}><div className="subparts">
+              {parts.map(p => <label key={p.id} className="check"><Check checked={checked.includes(p.id)}
+                onChange={value => togglePart(t, p.id, value, checked)} />{p.partLabel || "Část bez názvu"}</label>)}
+            </div></Disclosure>}
           </div>;
         })}
       </section>;
@@ -148,6 +149,7 @@ export function Modules({ cfg, content, patch }: Props) {
 }
 
 export function Structure({ cfg, content, patch, pickModules }: Props & { pickModules: () => void }) {
+  const rows = useRowMotion(cfg.topicIds.length);
   const topics = cfg.topicIds.map(id => content.topics.find(t => t.id === id)).filter((t): t is Topic => !!t);
   return <div className="stack">
     <h2>Snímky a jejich pořadí</h2>
@@ -155,7 +157,7 @@ export function Structure({ cfg, content, patch, pickModules }: Props & { pickMo
       <Switch label="O společnosti" checked={cfg.includeCompany} onChange={v => patch({ includeCompany: v }, v ? "company" : undefined)} />
       <Switch label="Úvodní přehled modulů" checked={cfg.includeOverview} onChange={v => patch({ includeOverview: v }, v ? "overview" : undefined)} />
     </div>
-    <div>
+    <div ref={rows.container}>
       <div className="line"><h3>Pořadí modulů</h3><button className="text-button" onClick={pickModules}>Upravit výběr</button></div>
       {!cfg.topicIds.length && <p className="muted">Zatím není vybraný žádný modul.</p>}
       <Sortable labels={topics.map(t => t.title)}
@@ -167,19 +169,22 @@ export function Structure({ cfg, content, patch, pickModules }: Props & { pickMo
             <button className="plain" onClick={() => patch({}, "topic", t.id)}>{t.title}
               {!!t.parts?.length && <small>{selectedParts(t, cfg).map(p => p.partLabel).join(", ")}</small>}
             </button>
-            <Action icon="close" label={"Odebrat – " + t.title} onClick={() => patch({ topicIds: cfg.topicIds.filter(x => x !== t.id) })} />
+            <Action icon="close" label={"Odebrat – " + t.title} onClick={() => {
+              rows.prepare(i);
+              patch({ topicIds: cfg.topicIds.filter(x => x !== t.id) });
+            }} />
           </div>;
         }}
       </Sortable>
     </div>
     <div>
       <Switch label="Souhrn nabídky" checked={cfg.includeSummary} onChange={v => patch({ includeSummary: v }, v ? "summary" : undefined)} />
-      {cfg.includeSummary && <div className="stack inset">
+      <Disclosure open={cfg.includeSummary}><div className="stack inset">
         <p className="muted">{cfg.validUntil ? "Platnost nabídky do " + formatDateCs(cfg.validUntil) : "Platnost nabídky není zadaná."}</p>
         <label>Poznámka do souhrnu<textarea rows={3} value={cfg.note} onChange={e => patch({ note: e.target.value }, "summary")} /></label>
         <label>Odkaz na kalkulaci v Excelu<input type="url" placeholder="https://" value={cfg.excelUrl}
           onChange={e => patch({ excelUrl: e.target.value }, "summary")} /></label>
-      </div>}
+      </div></Disclosure>
       <Switch label="Další kroky a kontakt" checked={cfg.includeContact} onChange={v => patch({ includeContact: v }, v ? "contact" : undefined)} />
     </div>
   </div>;

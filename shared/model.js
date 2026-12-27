@@ -269,11 +269,14 @@ export function buildDeck(content, rawCfg) {
   const slides = [];
   function add(type, title, pages, narration, metadata = {}) {
     const voices = pageNarrations(pages, narration);
-    pages.forEach((page, i) => slides.push({
-      type, title, ...metadata, ...page, narration: voices[i],
-      id: [type, metadata.topic?.id, metadata.partId, metadata.referenceId, type === "company" ? title : "", i].filter(v => v != null).join("-"),
-      page: slides.length + 1, isContinuation: i > 0, partPageCount: pages.length,
-    }));
+    pages.forEach((page, i) => {
+      const id = [type, metadata.topic?.id, metadata.partId, metadata.referenceId, type === "company" ? title : "", i].filter(v => v != null).join("-");
+      const override = type === "topic" ? undefined : content.narrations?.["slide:" + id];
+      slides.push({
+        type, title, ...metadata, ...page, narration: override ?? voices[i], id,
+        page: slides.length + 1, isContinuation: i > 0, partPageCount: pages.length,
+      });
+    });
   }
 
   const title = cfg.presentationTitle.trim() || "Personální a mzdové procesy";

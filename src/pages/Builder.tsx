@@ -1,11 +1,15 @@
+"use client";
+
+import { motion } from "motion/react";
+import { Indicator, timing, useReduced } from "../components/Motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buildDeck, deckTextOverflowIssues, deckWarnings, modulesLabel, normalizeCfg, topicParts } from "../../shared/model.js";
-import { patchTopic } from "../api";
+import { buildDeck, deckTextOverflowIssues, deckWarnings, modulesLabel, normalizeCfg, retainedSlideId, topicParts } from "../../shared/model.js";
+import { patchTopic, saveContent } from "../api";
 import { Preview, useSlideSelection, type Page } from "../components/Preview";
 import { Export } from "../components/Export";
 import { Offer, Modules, Structure } from "../components/Offer";
 import { Icon } from "../components/Icon";
-import { Modal, type Notify } from "../components/Controls";
+import { Modal, useConfirm, type Notify } from "../components/Controls";
 import type { BuilderCfg, Content } from "../types";
 
 type Props = {
@@ -14,32 +18,47 @@ type Props = {
   notify: Notify; active: boolean; isAdmin: boolean; saved: boolean;
 };
 
-function CommentEditor({ page, close, save }: { page: Page; close: () => void; save: (c: Content) => void }) {
-  const [text, setText] = useState<string>(topicParts(page.topic).find(p => p.id === page.partId)?.narration || "");
+function narrationKey(page: Page) {
+  if (page.topic) return null;
+  if (["cover", "overview", "references", "summary", "contact"].includes(page.type)) return page.type;
+  if (page.type === "company" && page.title === "Vema") return "company";
+  return "slide:" + page.id;
+}
+
+function CommentEditor({ page, content, save }: { page: Page; content: Content; save: (c: Content) => void }) {
+  const key = narrationKey(page);
+  const initial = page.topic
+    ? topicParts(page.topic).find(p => p.id === page.partId)?.narration || ""
+    : content.narrations[key || ""] ?? page.narration ?? "";
+  const [text, setText] = useState<string>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function submit() {
+    if (!page.topic && !key) return;
     setBusy(true);
-    try { save(await patchTopic(page.topic!.id, { partId: page.partId, narration: text })); }
+    try {
+      if (page.topic) save(await patchTopic(page.topic.id, { partId: page.partId, narration: text }));
+      else save(await saveContent({ ...content, narrations: { ...content.narrations, [key!]: text } }));
+    }
     catch (e) { setError((e as Error).message); setBusy(false); }
   }
-  return <Modal title="Upravit komentář" close={close}>
-    <div className="stack">
-      <label>{page.title} · {page.partLabel}<textarea rows={7} value={text} onChange={e => setText(e.target.value)} /></label>
-      <p className="muted">Uloží se do společné knihovny pro všechny uživatele.{page.partPageCount > 1 && " Komentář se rozdělí mezi snímky této části."}</p>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn primary" disabled={busy} onClick={submit}>Uložit komentář</button>
-    </div>
-  </Modal>;
+  return <div className="stack">
+    <label>{[page.title, page.partLabel].filter(Boolean).join(" · ")}<textarea rows={7} value={text} onChange={e => setText(e.target.value)} /></label>
+    <p className="muted">Uloží se do společné knihovny pro všechny uživatele.{page.partPageCount > 1 && " Komentář se rozdělí mezi snímky této části."}</p>
+    {error && <p className="error" role="alert">{error}</p>}
+    <button className="btn primary" disabled={busy} onClick={submit}>{busy && <span className="spinner" />}Uložit komentář</button>
+  </div>;
 }
 
 const sections = ["Nabídka", "Moduly", "Snímky"];
 
 export function Builder({ content, setContent, cfg, setCfg, notify, active, isAdmin, saved }: Props) {
+  const reduced = useReduced();
+  const confirm = useConfirm();
   const [section, setSection] = useState(0);
   const [mobilePreview, setMobilePreview] = useState(false);
   const [editing, setEditing] = useState(false);
-  const controls = useRef<HTMLDivElement>(null);
+  const panels = useRef<(HTMLDivElement | null)[]>([]);
   const deck = useMemo(() => buildDeck(content, cfg), [content, cfg]);
   const slides: Page[] = deck.slides;
   const { current, setPageId } = useSlideSelection(slides);
@@ -62,6 +81,11 @@ export function Builder({ content, setContent, cfg, setCfg, notify, active, isAd
       const pages: Page[] = buildDeck(content, next).slides;
       const match = pages.find(s => s.type === focus && (!id || s.referenceId === id || (s.topic?.id === id && (!part || part === s.partId))));
       if (match) setPageId(match.id);
+    } else if (current) {
+      const pages: Page[] = buildDeck(content, next).slides;
+      if (!pages.some(s => s.id === current.id)) {
+        setPageId(retainedSlideId(slides, pages, current.id));
+      }
     }
   }
 
@@ -69,15 +93,22 @@ export function Builder({ content, setContent, cfg, setCfg, notify, active, isAd
     setSection(i);
     setMobilePreview(false);
     requestAnimationFrame(() => {
-      if (controls.current) {
-        controls.current.scrollTop = 0;
-        controls.current.focus({ preventScroll: true });
+      const panel = panels.current[i];
+      if (panel) {
+        panel.scrollTop = 0;
+        panel.focus({ preventScroll: true });
       }
     });
   }
 
-  function reset() {
-    if (!window.confirm("Začít novou nabídku? Aktuální výběr a údaje zákazníka se vymažou. Obchodník a hlas zůstanou vybraní.")) return;
+  async function reset() {
+    const ok = await confirm({
+      title: "Nová nabídka?",
+      message: "Začít novou nabídku? Aktuální výběr a údaje zákazníka se vymažou. Obchodník a hlas zůstanou vybraní.",
+      confirmLabel: "Začít znovu",
+      danger: true,
+    });
+    if (!ok) return;
     setCfg(normalizeCfg({ voice: cfg.voice, salespersonId: cfg.salespersonId, date: new Date().toLocaleDateString("sv-SE") }));
     setPageId(slides[0].id);
     go(0);
@@ -98,30 +129,43 @@ export function Builder({ content, setContent, cfg, setCfg, notify, active, isAd
     <div className={`studio ${mobilePreview ? "show-preview" : ""}`}>
       <aside className="editor" aria-label="Nastavení nabídky">
         <nav className="tabs" aria-label="Úpravy nabídky">
-          {sections.map((s, i) => <button key={s} onClick={() => go(i)} aria-current={section === i ? "step" : undefined}>{s}</button>)}
+          {sections.map((s, i) => <button key={s} onClick={() => go(i)} aria-current={section === i ? "step" : undefined}>{s}{section === i && <Indicator group="editor" />}</button>)}
         </nav>
-        <div className="editor-content" key={section} ref={controls} tabIndex={-1} aria-label={sections[section]} role="region">
-          {section === 0 && <Offer {...props} />}
-          {section === 1 && <Modules {...props} />}
-          {section === 2 && <Structure {...props} pickModules={() => go(1)} />}
+        <div className="editor-viewport">
+          <motion.div className="editor-track" animate={{ x: `${-section * 100}%` }}
+            transition={reduced ? { duration: 0 } : timing.panel}>
+            {sections.map((label, i) => <div key={label} className="editor-content" ref={el => { panels.current[i] = el; }}
+              inert={section !== i} tabIndex={-1} aria-label={label} aria-hidden={section !== i || undefined} role="region">
+              {i === 0 && <Offer {...props} />}
+              {i === 1 && <Modules {...props} />}
+              {i === 2 && <Structure {...props} pickModules={() => go(1)} />}
+            </div>)}
+          </motion.div>
         </div>
         <div className="editor-bottom">
-          <span aria-live="polite">{modulesLabel(deck.topics.length)}</span>
-          {section < 2 ? <button className="btn primary" onClick={() => go(section + 1)}>
-            {section === 0 ? "Vybrat moduly" : "Upravit snímky"}<Icon name="arrow-right" />
-          </button> : <button className="btn" onClick={() => go(1)}><Icon name="arrow-left" />Zpět k modulům</button>}
+          <span aria-live="polite"><span key={deck.topics.length} className="count">{modulesLabel(deck.topics.length)}</span></span>
+          <button className={section < 2 ? "btn primary" : "btn"} onClick={() => go(section < 2 ? section + 1 : 1)}>
+            <span className="step-label" key={section}>
+              {section < 2 ? <>{section === 0 ? "Vybrat moduly" : "Upravit snímky"}<Icon name="arrow-right" /></>
+                : <><Icon name="arrow-left" />Zpět k modulům</>}
+            </span>
+          </button>
         </div>
       </aside>
       <div className="preview-area">
         <Preview active={active} slides={slides} current={current} onPick={s => setPageId(s.id)}
-          editNarration={isAdmin && current.topic ? () => setEditing(true) : undefined} />
+          editNarration={isAdmin && (current.topic || narrationKey(current)) ? () => setEditing(true) : undefined} />
       </div>
       <button className="mobile-toggle" onClick={() => setMobilePreview(v => !v)}>
-        <Icon name={mobilePreview ? "edit" : "eye"} />{mobilePreview ? "Zpět k úpravám" : `Náhled prezentace (${slides.length})`}
+        <span className="mobile-label" key={String(mobilePreview)}>
+          <Icon name={mobilePreview ? "edit" : "eye"} />{mobilePreview ? "Zpět k úpravám" : `Náhled prezentace (${slides.length})`}
+        </span>
       </button>
     </div>
-    {editing && <CommentEditor page={current} close={() => setEditing(false)} save={c => {
-      setContent(c); setEditing(false); notify("Komentář je uložený v knihovně.");
-    }} />}
+    <Modal open={editing} title="Upravit komentář" close={() => setEditing(false)}>
+      <CommentEditor page={current} content={content} save={c => {
+        setContent(c); setEditing(false); notify("Komentář je uložený v knihovně.");
+      }} />
+    </Modal>
   </>;
 }
