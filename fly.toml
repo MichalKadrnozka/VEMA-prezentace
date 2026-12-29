@@ -4,7 +4,7 @@
 #
 
 app = 'vema-prezentace'
-primary_region = 'ams'
+primary_region = 'fra'
 
 [build]
 
