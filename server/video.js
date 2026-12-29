@@ -153,13 +153,21 @@ export async function renderVideo({ content, cfg, voice, jobId, onProgress = () 
     const percent = 25 + i * 70 / count;
     if (chosenVoice && narr) {
       onProgress(percent, "Vytvářím hlasový komentář", frame);
-      try {
-        audio = await synthesize(narr, path.join(audioDir, String(i + 1)), chosenVoice);
-        voiceDuration = await duration(audio);
-        if (voiceDuration <= 0) throw new Error("Nelze určit délku vytvořeného audia.");
-      } catch (err) {
-        const message = `Na snímku ${i + 1} se nepodařilo vytvořit komentář. ${err.message}`;
-        throw new Error(message);
+      let lastErr;
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        try {
+          audio = await synthesize(narr, path.join(audioDir, String(i + 1)), chosenVoice);
+          voiceDuration = await duration(audio);
+          if (voiceDuration <= 0) throw new Error("Nelze určit délku vytvořeného audia.");
+          lastErr = null;
+          break;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 5) await new Promise((r) => setTimeout(r, 2000 * attempt));
+        }
+      }
+      if (lastErr) {
+        throw new Error(`Na snímku ${i + 1} se nepodařilo vytvořit komentář. ${lastErr.message}`);
       }
     }
 
@@ -171,6 +179,7 @@ export async function renderVideo({ content, cfg, voice, jobId, onProgress = () 
     total += sec;
 
     onProgress(25 + (i + 1) * 70 / count, "Snímek dokončen", { ...frame, completed: i + 1 });
+    await new Promise((r) => setTimeout(r, 300));
   }
 
   onProgress(96, "Spojuji snímky do souboru MP4", { phase: "merge" });
