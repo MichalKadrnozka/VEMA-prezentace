@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { buildDeck, deckTextOverflowIssues, normalizeCfg, retainedSlideId, topicParts } from "../shared/model.js";
+import { buildDeck, deckTextOverflowIssues, exportFilename, libraryIssues, normalizeCfg, retainedSlideId, topicParts } from "../shared/model.js";
 import { width } from "../shared/text.js";
 import { buildPptx } from "../server/pptx.js";
 
@@ -176,6 +176,21 @@ test("Snímky zachovávají paletu Seyfor v1.4 nezávisle na barvách rozhraní"
       ? e.src === "/seyfor/wheel.png" : e.kind === "rect" && e.color === "#884DFF"));
   }
   assert.ok(slides.find(s => s.type === "summary").elements.some(e => e.color === "#884DFF"));
+});
+
+test("Knihovna odmítne příliš dlouhou patičku a opakovanou chybu sloučí", () => {
+  const tooLong = {
+    ...content,
+    brand: { ...content.brand, footer: "Příliš dlouhá patička, která se nevejde na dva řádky a musí být odmítnuta při uložení knihovny. ".repeat(2) },
+  };
+  const issues = libraryIssues(tooLong);
+  assert.equal(issues.length, 1);
+  assert.match(issues[0], /^Snímky \d+–\d+ – Patička smí mít nejvýše dva řádky\.$/);
+});
+
+test("Název exportovaného souboru je shodný na klientu i serveru", () => {
+  assert.equal(exportFilename("Žluťoučký kůň s.r.o."), `VEMA-nabidka-${"zlutoucky-kun-s-r-o".slice(0, 60)}.pptx`);
+  assert.equal(exportFilename(""), "VEMA-nabidka-nabidka.pptx");
 });
 
 test("Po odebrání sekce se vybere nejbližší předchozí zachovaný snímek", () => {

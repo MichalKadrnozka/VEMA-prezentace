@@ -147,7 +147,7 @@ export async function renderVideo({ content, cfg, voice, jobId, onProgress = () 
 
     const frame = {
       phase: "render", current: i + 1, count, completed: i,
-      title: slide.type === "cover" ? "Titulní snímek" : [slide.title, slide.partLabel].filter(Boolean).join(" · "),
+      title: slide.type === "cover" ? "Titulní snímek" : [slide.title, slide.partLabel].filter(Boolean).join(" – "),
     };
     const percent = 25 + i * 70 / count;
     if (chosenVoice && narr) {

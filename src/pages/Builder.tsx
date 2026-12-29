@@ -1,15 +1,16 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Indicator, timing, useReduced } from "../components/Motion";
+import { CollapseAlert, Indicator, timing, useReduced } from "../components/Motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buildDeck, deckTextOverflowIssues, deckWarnings, modulesLabel, normalizeCfg, retainedSlideId, topicParts } from "../../shared/model.js";
+import { buildDeck, deckTextOverflowIssues, deckWarnings, modulesLabel, normalizeCfg, pluralCs, retainedSlideId, topicParts } from "../../shared/model.js";
 import { patchTopic, saveContent } from "../api";
 import { Preview, useSlideSelection, type Page } from "../components/Preview";
 import { Export } from "../components/Export";
 import { Offer, Modules, Structure } from "../components/Offer";
 import { Icon } from "../components/Icon";
 import { Modal, useConfirm, type Notify } from "../components/Controls";
+import { SwapText } from "../components/SwapText";
 import type { BuilderCfg, Content } from "../types";
 
 type Props = {
@@ -25,7 +26,9 @@ function narrationKey(page: Page) {
   return "slide:" + page.id;
 }
 
-function CommentEditor({ page, content, save }: { page: Page; content: Content; save: (c: Content) => void }) {
+function CommentEditor({ page, content, save, onDirtyChange }: {
+  page: Page; content: Content; save: (c: Content) => void; onDirtyChange: (dirty: boolean) => void;
+}) {
   const key = narrationKey(page);
   const initial = page.topic
     ? topicParts(page.topic).find(p => p.id === page.partId)?.narration || ""
@@ -33,6 +36,7 @@ function CommentEditor({ page, content, save }: { page: Page; content: Content; 
   const [text, setText] = useState<string>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { onDirtyChange(text !== initial); }, [text, initial, onDirtyChange]);
   async function submit() {
     if (!page.topic && !key) return;
     setBusy(true);
@@ -43,14 +47,14 @@ function CommentEditor({ page, content, save }: { page: Page; content: Content; 
     catch (e) { setError((e as Error).message); setBusy(false); }
   }
   return <div className="stack">
-    <label>{[page.title, page.partLabel].filter(Boolean).join(" · ")}<textarea rows={7} value={text} onChange={e => setText(e.target.value)} /></label>
-    <p className="muted">Uloží se do společné knihovny pro všechny uživatele.{page.partPageCount > 1 && " Komentář se rozdělí mezi snímky této části."}</p>
-    {error && <p className="error" role="alert">{error}</p>}
-    <button className="btn primary" disabled={busy} onClick={submit}>{busy && <span className="spinner" />}Uložit komentář</button>
+    <label>{[page.title, page.partLabel].filter(Boolean).join(" – ")}<textarea rows={7} data-autofocus value={text} onChange={e => setText(e.target.value)} /></label>
+    <p className="muted">Uloží se ihned do společné knihovny pro všechny uživatele.{page.partPageCount > 1 && " Komentář se rozdělí mezi snímky této části."}</p>
+    <CollapseAlert show={!!error}><p className="error" role="alert">{error}</p></CollapseAlert>
+    <div className="modal-actions"><button className="btn primary" disabled={busy} onClick={submit}>{busy && <span className="spinner" />}Publikovat komentář</button></div>
   </div>;
 }
 
-const sections = ["Nabídka", "Moduly", "Snímky"];
+const sections = ["Nabídka", "Moduly", "Struktura"];
 
 export function Builder({ content, setContent, cfg, setCfg, notify, active, isAdmin, saved }: Props) {
   const reduced = useReduced();
@@ -58,6 +62,9 @@ export function Builder({ content, setContent, cfg, setCfg, notify, active, isAd
   const [section, setSection] = useState(0);
   const [mobilePreview, setMobilePreview] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [commentDirty, setCommentDirty] = useState(false);
+  const [exportSlot, setExportSlot] = useState<HTMLDivElement | null>(null);
+  const viewport = useRef<HTMLDivElement>(null);
   const panels = useRef<(HTMLDivElement | null)[]>([]);
   const deck = useMemo(() => buildDeck(content, cfg), [content, cfg]);
   const slides: Page[] = deck.slides;
@@ -89,16 +96,50 @@ export function Builder({ content, setContent, cfg, setCfg, notify, active, isAd
     }
   }
 
-  function go(i: number) {
+  function go(i: number, focusId?: string) {
+    const alreadyOpen = section === i;
     setSection(i);
     setMobilePreview(false);
     requestAnimationFrame(() => {
       const panel = panels.current[i];
-      if (panel) {
-        panel.scrollTop = 0;
-        panel.focus({ preventScroll: true });
-      }
+      if (!panel) return;
+      if (viewport.current) viewport.current.scrollLeft = 0;
+      panel.scrollLeft = 0;
+      panel.scrollTop = 0;
+      panel.focus({ preventScroll: true });
+      if (!focusId) return;
+      requestAnimationFrame(() => {
+        const field = panel.querySelector<HTMLElement>(`#${focusId}`);
+        if (!field) return;
+        const panelRect = panel.getBoundingClientRect();
+        const fieldRect = field.getBoundingClientRect();
+        const offset = panel.scrollTop + fieldRect.top - panelRect.top;
+        const top = Math.max(0, offset - Math.max(16, (panel.clientHeight - fieldRect.height) * 0.4));
+        panel.scrollLeft = 0;
+        panel.scrollTo({ top, behavior: reduced ? "instant" : "smooth" });
+        field.focus({ preventScroll: true });
+        if (alreadyOpen && !reduced) {
+          const focused = { boxShadow: "0 0 0 3px rgba(24, 95, 197, .22)", backgroundColor: "#ffffff" };
+          field.animate([
+            focused,
+            { boxShadow: "0 0 0 4px rgba(24, 95, 197, .38), 0 0 0 9px rgba(24, 95, 197, .16)", backgroundColor: "#e6f0ff", offset: 0.16 },
+            { boxShadow: "0 0 0 4px rgba(24, 95, 197, .38), 0 0 0 9px rgba(24, 95, 197, .16)", backgroundColor: "#e6f0ff", offset: 0.54 },
+            focused,
+          ], { duration: 1500, easing: "ease-out" });
+        }
+      });
     });
+  }
+
+  async function closeComment() {
+    if (commentDirty && !(await confirm({
+      title: "Zavřít bez publikování?",
+      message: "Rozpracovaný komentář ještě není publikovaný. Zavřít a zahodit ho?",
+      confirmLabel: "Zahodit",
+      danger: true,
+    }))) return;
+    setEditing(false);
+    setCommentDirty(false);
   }
 
   async function reset() {
@@ -115,8 +156,9 @@ export function Builder({ content, setContent, cfg, setCfg, notify, active, isAd
   }
 
   const props = { content, cfg, patch };
+  const countLabel = `${modulesLabel(deck.topics.length)}, ${slides.length} ${pluralCs(slides.length, "snímek", "snímky", "snímků")}`;
   const exporter = <Export cfg={cfg} version={content.meta?.version} slides={slides} issues={deckTextOverflowIssues(deck)}
-    warnings={deckWarnings(content, cfg, deck)} fix={go} changeVoice={voice => patch({ voice })} />;
+    warnings={deckWarnings(content, cfg, deck)} fix={go} changeVoice={voice => patch({ voice })} portalTarget={exportSlot} />;
   return <>
     <div className="workbar">
       <h1>{cfg.customer.trim() || "Nová nabídka"}</h1>
@@ -129,9 +171,9 @@ export function Builder({ content, setContent, cfg, setCfg, notify, active, isAd
     <div className={`studio ${mobilePreview ? "show-preview" : ""}`}>
       <aside className="editor" aria-label="Nastavení nabídky">
         <nav className="tabs" aria-label="Úpravy nabídky">
-          {sections.map((s, i) => <button key={s} onClick={() => go(i)} aria-current={section === i ? "step" : undefined}>{s}{section === i && <Indicator group="editor" />}</button>)}
+          {sections.map((s, i) => <button key={s} onClick={() => go(i)} aria-current={section === i ? "step" : undefined}><span className="tab-label">{s}</span>{section === i && <Indicator group="editor" />}</button>)}
         </nav>
-        <div className="editor-viewport">
+        <div className="editor-viewport" ref={viewport}>
           <motion.div className="editor-track" animate={{ x: `${-section * 100}%` }}
             transition={reduced ? { duration: 0 } : timing.panel}>
             {sections.map((label, i) => <div key={label} className="editor-content" ref={el => { panels.current[i] = el; }}
@@ -143,28 +185,33 @@ export function Builder({ content, setContent, cfg, setCfg, notify, active, isAd
           </motion.div>
         </div>
         <div className="editor-bottom">
-          <span aria-live="polite"><span key={deck.topics.length} className="count">{modulesLabel(deck.topics.length)}</span></span>
+          <span aria-live="polite"><span className="count"><SwapText textKey={countLabel} resize>{countLabel}</SwapText></span></span>
           <button className={section < 2 ? "btn primary" : "btn"} onClick={() => go(section < 2 ? section + 1 : 1)}>
-            <span className="step-label" key={section}>
-              {section < 2 ? <>{section === 0 ? "Vybrat moduly" : "Upravit snímky"}<Icon name="arrow-right" /></>
-                : <><Icon name="arrow-left" />Zpět k modulům</>}
+            <span className="step-label">
+              <SwapText textKey={section} resize>
+                {section < 2 ? <>{section === 0 ? "Vybrat moduly" : "Upravit strukturu"}<Icon name="arrow-right" /></>
+                  : <><Icon name="arrow-left" />Zpět k modulům</>}
+              </SwapText>
             </span>
           </button>
         </div>
       </aside>
       <div className="preview-area">
         <Preview active={active} slides={slides} current={current} onPick={s => setPageId(s.id)}
-          editNarration={isAdmin && (current.topic || narrationKey(current)) ? () => setEditing(true) : undefined} />
+          editNarration={isAdmin && (current.topic || narrationKey(current)) ? () => { setCommentDirty(false); setEditing(true); } : undefined} />
       </div>
+      <div className="export-column" ref={setExportSlot} />
       <button className="mobile-toggle" onClick={() => setMobilePreview(v => !v)}>
-        <span className="mobile-label" key={String(mobilePreview)}>
-          <Icon name={mobilePreview ? "edit" : "eye"} />{mobilePreview ? "Zpět k úpravám" : `Náhled prezentace (${slides.length})`}
+        <span className="mobile-label">
+          <SwapText textKey={`${mobilePreview}:${slides.length}`} resize>
+            <Icon name={mobilePreview ? "edit" : "eye"} />{mobilePreview ? "Zpět k úpravám" : `Náhled prezentace (${slides.length})`}
+          </SwapText>
         </span>
       </button>
     </div>
-    <Modal open={editing} title="Upravit komentář" close={() => setEditing(false)}>
-      <CommentEditor page={current} content={content} save={c => {
-        setContent(c); setEditing(false); notify("Komentář je uložený v knihovně.");
+    <Modal open={editing} title="Upravit komentář" close={closeComment}>
+      <CommentEditor page={current} content={content} onDirtyChange={setCommentDirty} save={c => {
+        setContent(c); setEditing(false); setCommentDirty(false); notify("Komentář je publikovaný v knihovně.");
       }} />
     </Modal>
   </>;

@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { timing, useDirection, useReduced } from "./Motion";
+import { motionEase, timing, useDirection, useReduced } from "./Motion";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { retainedSlideId } from "../../shared/model.js";
 import { SlideView, type Slide } from "./SlideView";
 import { Action, Modal } from "./Controls";
 import { Icon } from "./Icon";
+import { SwapText } from "./SwapText";
 import type { Topic } from "../types";
 
 export type Page = Slide & {
@@ -29,7 +30,7 @@ export function useSlideSelection(slides: Page[]) {
 
 export function caption(slide: Page) {
   if (slide.type === "cover") return "Titulní snímek";
-  return [slide.title, slide.topic?.parts?.length && slide.partLabel].filter(Boolean).join(" · ");
+  return [slide.title, slide.topic?.parts?.length && slide.partLabel].filter(Boolean).join(" – ");
 }
 
 const slideMotion = {
@@ -90,7 +91,22 @@ function SlidePaper({ slide, index, active, slideDirection }: {
           <SlideLayer key={slide.type === "company" ? index : slide.id} slide={slide} direction={direction} />
         </AnimatePresence>}
     </div>
-    {slide.issue && <p className="error" role="alert">{slide.issue}</p>}
+    <AnimatePresence initial={false}>
+      {slide.issue && (
+        <motion.div key={slide.issue} className="slide-error-wrap"
+          initial={reduced ? false : { height: 0, opacity: 0, paddingTop: 0 }}
+          animate={{ height: "auto", opacity: 1, paddingTop: 8 }}
+          exit={reduced ? { height: 0, opacity: 0, paddingTop: 0, transition: { duration: 0 } }
+            : { height: 0, opacity: 0, paddingTop: 0 }}
+          transition={reduced ? { duration: 0 } : {
+            height: { duration: 0.32, ease: motionEase },
+            paddingTop: { duration: 0.32, ease: motionEase },
+            opacity: { duration: 0.18, ease: motionEase },
+          }}>
+          <p className="error" role="alert">{slide.issue}</p>
+        </motion.div>
+      )}
+    </AnimatePresence>
   </div>;
 }
 
@@ -140,6 +156,7 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
   }
 
   function animateCenterScroll(row: HTMLDivElement, from: number, to: number, onDone?: () => void) {
+    stopWheelScroll();
     stopCenterScroll();
     if (reduced || Math.abs(to - from) < 0.5) {
       row.scrollLeft = to;
@@ -184,9 +201,12 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
       wheelTarget.current = target;
       if (reduced) { row.scrollLeft = target; wheelTarget.current = null; return; }
       if (wheelFrame.current != null) return;
-      const step = () => {
+      let last: number | null = null;
+      const step = (now: number) => {
         const to = wheelTarget.current;
         if (to == null) { wheelFrame.current = null; return; }
+        const dt = last == null ? 16 : Math.min(64, Math.max(0, now - last));
+        last = now;
         const diff = to - row.scrollLeft;
         if (Math.abs(diff) < 0.5) {
           row.scrollLeft = to;
@@ -194,7 +214,7 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
           wheelTarget.current = null;
           return;
         }
-        row.scrollLeft += diff * 0.24;
+        row.scrollLeft += diff * (1 - Math.exp(-dt / 90));
         wheelFrame.current = requestAnimationFrame(step);
       };
       wheelFrame.current = requestAnimationFrame(step);
@@ -272,7 +292,7 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
       const timer = window.setTimeout(() => {
         setGhosts(prev => prev.filter(ghost => !keys.has(ghost.key)));
         ghostTimers.current = ghostTimers.current.filter(item => item !== timer);
-      }, 220);
+      }, 210);
       ghostTimers.current.push(timer);
     }
     buttons.forEach((button, i) => {
@@ -285,7 +305,7 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
         if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
           button.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], timing.settle);
         }
-      } else {
+      } else if (oldRects.size > 0) {
         button.animate(
           [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
           { ...timing.settle, delay: Math.min(i, 7) * 24, fill: "backwards" },
@@ -305,8 +325,9 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
     if (!active || !selected || !row) return;
     function center(smooth: boolean) {
       if (!row?.clientWidth || !selected) return;
-      const distance = selected.offsetLeft - (row.clientWidth - selected.clientWidth) / 2;
-      row.scrollTo({ left: distance, behavior: smooth && !reduced && !large ? "smooth" : "instant" });
+      const distance = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, selected.offsetLeft - (row.clientWidth - selected.clientWidth) / 2));
+      if (smooth && !reduced && !large) animateCenterScroll(row, row.scrollLeft, distance);
+      else row.scrollLeft = distance;
     }
     center(true);
     let width = row.clientWidth;
@@ -373,8 +394,9 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
         const style = getComputedStyle(el);
         return el.getBoundingClientRect().height + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
       };
-      const fixed = outer(head.current) + outer(stripWrap.current) + outer(notes.current);
-      const maxH = Math.max(160, availH - fixed - 2);
+      const alert = section.querySelector<HTMLElement>(".slide-paper .error");
+      const fixed = outer(head.current) + outer(stripWrap.current) + outer(notes.current) + outer(alert);
+      const maxH = Math.max(160, availH - fixed - 8);
       const width = Math.max(260, Math.min(availW, maxH * 16 / 9));
       section.style.setProperty("--slide-w", `${Math.floor(width)}px`);
     };
@@ -385,13 +407,17 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
     schedule();
     const observer = new ResizeObserver(schedule);
     observer.observe(area);
+    const paper = section.querySelector<HTMLElement>(".slide-paper");
+    const mutations = new MutationObserver(schedule);
+    if (paper) mutations.observe(paper, { childList: true });
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      mutations.disconnect();
       window.removeEventListener("resize", schedule);
     };
-  }, [compact, active, current.id, total, large]);
+  }, [compact, active, current.id, current.issue, total, large]);
 
   useEffect(() => {
     if (!active) return;
@@ -437,7 +463,10 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
     stopWheelScroll();
     stopCenterScroll();
     clearStripPad();
-    row.scrollBy({ left: direction * Math.max(160, row.clientWidth * 0.8), behavior: reduced ? "instant" : "smooth" });
+    const max = Math.max(0, row.scrollWidth - row.clientWidth);
+    const target = Math.max(0, Math.min(max, row.scrollLeft + direction * Math.max(160, row.clientWidth * 0.8)));
+    if (reduced) row.scrollLeft = target;
+    else animateCenterScroll(row, row.scrollLeft, target);
   }
 
   function railPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
@@ -452,7 +481,9 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
     if (!(e.target as HTMLElement).classList.contains("strip-thumb")) {
       const local = e.clientX - rect.left - stripNav.thumbW / 2;
       const travel = Math.max(1, rect.width - stripNav.thumbW);
-      row.scrollTo({ left: Math.max(0, Math.min(travel, local)) / travel * max, behavior: reduced ? "instant" : "smooth" });
+      const target = Math.max(0, Math.min(travel, local)) / travel * max;
+      if (reduced) row.scrollLeft = target;
+      else animateCenterScroll(row, row.scrollLeft, target);
       return;
     }
     e.preventDefault();
@@ -481,12 +512,12 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
     : null;
   const pager = total > 1 ? <div className="pager">
     <Action icon="prev" label="Předchozí snímek (←)" disabled={index === 0} onClick={() => onPick(slides[index - 1])} />
-    <span aria-live="polite" aria-atomic="true"><span className="sr">{caption(current)}, snímek </span><span key={index} className="count">{index + 1}</span> / {total}</span>
+    <span aria-live="polite" aria-atomic="true"><span className="sr">{caption(current)}, snímek </span><span className="count"><SwapText textKey={`${index}:${total}`} resize>{index + 1} / {total}</SwapText></span></span>
     <Action icon="next" label="Další snímek (→)" disabled={index === total - 1} onClick={() => onPick(slides[index + 1])} />
   </div> : null;
   return <section className={compact ? "preview compact" : "preview"} ref={stage} aria-label="Náhled prezentace">
     <div className="stage-head" ref={head}>
-      <h2 key={current.id} title={caption(current)}>{caption(current)}</h2>
+      <h2 title={caption(current)}><SwapText textKey={`${current.id}:${caption(current)}`}>{caption(current)}</SwapText></h2>
       {pager}
       <Action icon="expand" label="Zvětšit náhled" onClick={() => setLarge(true)} />
     </div>
@@ -518,7 +549,10 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
               else if (e.key === "Home" || e.key === "End") {
                 e.preventDefault();
                 const row = strip.current;
-                if (row) row.scrollTo({ left: e.key === "Home" ? 0 : row.scrollWidth, behavior: reduced ? "instant" : "smooth" });
+                const target = e.key === "Home" ? 0 : Math.max(0, row ? row.scrollWidth - row.clientWidth : 0);
+                if (!row) return;
+                if (reduced) row.scrollLeft = target;
+                else animateCenterScroll(row, row.scrollLeft, target);
               }
             }}>
             <div className="strip-thumb" style={{ width: stripNav.thumbW || undefined, transform: `translateX(${stripNav.thumbLeft}px)` }} />
@@ -531,7 +565,7 @@ export function Preview({ slides, current, onPick, active = true, editNarration,
           <span className="notes-label"><Icon name="mic" size={18} />Komentář k videu</span>
           {editNarration && <button className="text-button" onClick={editNarration}><Icon name="edit" />Upravit</button>}
         </div>
-        <div className="note-body"><p key={current.id}>{current.narration || "Tento snímek nemá komentář."}</p></div>
+        <div className="note-body"><p><SwapText textKey={`${current.id}:${current.narration}`}>{current.narration || "Tento snímek nemá komentář."}</SwapText></p></div>
       </div>
     </>}
     <Modal open={large} large title={caption(current)} close={() => setLarge(false)}>

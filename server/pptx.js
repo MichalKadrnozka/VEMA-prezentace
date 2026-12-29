@@ -1,19 +1,7 @@
 import path from "node:path";
 import pptxgen from "pptxgenjs";
-import { buildDeck, deckTextOverflowIssues } from "../shared/model.js";
+import { buildDeck, deckTextOverflowIssues, exportFilename } from "../shared/model.js";
 import { ROOT } from "./store.js";
-
-export function slugify(text) {
-  return (
-    String(text || "nabidka")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-zA-Z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .toLowerCase()
-      .slice(0, 60) || "nabidka"
-  );
-}
 
 function draw(slide, element) {
   const { x, y, w, h, color } = element;
@@ -51,5 +39,5 @@ export async function buildPptx(content, cfg) {
     slide.addNotes(page.narration);
   }
   const buffer = await pptx.write({ outputType: "nodebuffer", compression: true });
-  return { buffer, deck, filename: `VEMA-nabidka-${slugify(deck.cfg.customer)}.pptx` };
+  return { buffer, deck, filename: exportFilename(deck.cfg.customer) };
 }

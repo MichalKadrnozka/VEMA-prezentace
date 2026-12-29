@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { libraryIssues } from "../shared/model.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA_DIR = process.env.DATA_DIR
@@ -66,6 +67,10 @@ function assertShape(content) {
 export async function saveContent(next) {
   assertShape(next);
   normalizeLibrary(next);
+  const issues = libraryIssues(next);
+  if (issues.length) {
+    throw Object.assign(new Error("Knihovnu nelze uložit: " + issues.join(" ")), { statusCode: 422 });
+  }
   const current = await getContent();
   const updated = {
     ...next,

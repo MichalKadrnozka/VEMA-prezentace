@@ -6,7 +6,7 @@ Aplikace pro sestavení obchodní prezentace na míru z knihovny obsahu Vema. Z 
 
 - V záložce **Nabídka** vyplňte zákazníka, obchodníka a datum vystavení. Pole **Platnost nabídky do** přijímá konkrétní datum nebo zkratku pro 14, 30 či 60 dní od vystavení. Zadané datum se objeví na titulním snímku a v souhrnu. Zde také volíte sady referencí v pořadí kliknutí.
 - V **Modulech** vyhledejte funkci, vyberte modul nebo pomocí šipky vedle jeho názvu otevřete jednotlivé části. Částečný výběr označuje pomlčka.
-- Na kartě **Snímky** seřaďte moduly přetažením za úchyt nebo volbou pozice po kliknutí na úchyt, zapněte nebo vypněte úvod, přehled, souhrn a závěr. Můžete přidat poznámku a odkaz na kalkulaci.
+- Na kartě **Struktura** seřaďte moduly přetažením za úchyt nebo volbou pozice po kliknutí na úchyt, zapněte nebo vypněte úvod, přehled, souhrn a závěr. Můžete přidat poznámku a odkaz na kalkulaci. Export se otevírá jako pravý sloupec přímo v generátoru.
 - Vedle editoru je živý náhled. Na telefonu ho otevřete dole. Snímky procházíte šipkami vlevo a vpravo, případně klávesami Page Up a Page Down. Home a End přeskočí na začátek a konec. Esc zavře zvětšený náhled nebo dialog.
 - Přes **Exportovat** stáhněte upravitelný PowerPoint 16:9 s poznámkami řečníka nebo vytvořte MP4 s českým komentářem či bez hlasu.
 - Administrátor upravuje moduly, odrážky, komentáře, reference a kontakty v **Knihovně obsahu**. Tlačítko **Uložit** zveřejní změny všem uživatelům aplikace.

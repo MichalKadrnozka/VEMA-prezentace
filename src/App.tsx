@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Indicator, prefersReduced, timing, useReduced } from "./components/Motion";
+import { CollapseAlert, Indicator, MotionStill, prefersReduced, timing, useReduced } from "./components/Motion";
 import { useEffect, useRef, useState } from "react";
 import { fetchContent, getSession, logout } from "./api";
 import { normalizeCfg } from "../shared/model.js";
@@ -18,6 +18,7 @@ type Route = "builder" | "admin";
 type RouteTransition = { from: Route; to: Route; dir: 1 | -1 };
 
 const LS_KEY = "vema-presenter-cfg-v1";
+const ROUTE_TRANSITION_MS = 400; // matches .route-leaving 140ms + .route-entering delay 140ms + 260ms
 const LEGACY_LS_KEY = "vema-poc-cfg-v1";
 
 export default function App() {
@@ -89,7 +90,7 @@ export default function App() {
       routeTimer.current = window.setTimeout(() => {
         routeTimer.current = null;
         setRouteTransition(null);
-      }, 430);
+      }, ROUTE_TRANSITION_MS);
     }
   };
 
@@ -143,56 +144,74 @@ export default function App() {
     setRoute("builder");
   }
 
-  if (role === undefined) {
-    return <div className="empty" style={{ padding: 48 }}>Načítám…</div>;
-  }
-  if (role === null) {
-    return <Login onLogin={setRole} />;
-  }
-
   const isAdmin = role === "admin";
-  const showBuilder = route === "builder" || routeTransition?.from === "builder";
+  const showBuilder = role !== null && role !== undefined && (route === "builder" || routeTransition?.from === "builder");
   const showAdmin = isAdmin && (route === "admin" || routeTransition?.from === "admin");
   const builderClass = routeTransition?.from === "builder" ? " route-leaving" : routeTransition?.to === "builder" ? " route-entering" : "";
   const adminClass = routeTransition?.from === "admin" ? "route-leaving" : routeTransition?.to === "admin" ? "route-entering" : "";
+  const loading = role === undefined || (role !== null && !error && !content);
+  const ready = role !== null && role !== undefined && !!content && !error;
 
-  return (
-    <div className="app">
+  const accountHeader = <header className="mast">
+    <div className="brand"><img src="/brand/vema-logo.png" alt="Vema" /><span>Prezentér</span></div>
+    {ready && <nav aria-label="Hlavní navigace">
+      <button aria-current={route === "builder" ? "page" : undefined} onClick={() => navigate("builder")}><span className="tab-label"><Icon name="presentation" size={18} />Generátor</span>{route === "builder" && <Indicator group="main" />}</button>
+      {isAdmin && <button aria-current={route === "admin" ? "page" : undefined} onClick={() => navigate("admin")}><span className="tab-label"><Icon name="library" size={18} />Knihovna obsahu</span>{route === "admin" && <Indicator group="main" />}</button>}
+    </nav>}
+    <div className="account">
+      <Action icon="help" label="Nápověda a klávesové zkratky" onClick={() => setHelp(true)} />
+      <span><Icon name="person" />{isAdmin ? "Administrátor" : "Obchodník"}</span>
+      <Action icon="logout" label="Odhlásit se" onClick={handleLogout} />
+    </div>
+  </header>;
+  return <>
+    {role === null && <Login onLogin={setRole} />}
+    {role !== null && role !== undefined && error && <div className="app">
       <a className="skip" href="#workspace">Přejít na obsah</a>
-      <header className="mast">
-        <div className="brand"><img src="/brand/vema-logo.png" alt="Vema" /><span>Prezentér</span></div>
-        <nav aria-label="Hlavní navigace">
-          <button aria-current={route === "builder" ? "page" : undefined} onClick={() => navigate("builder")}><Icon name="presentation" size={18} />Generátor{route === "builder" && <Indicator group="main" />}</button>
-          {isAdmin && <button aria-current={route === "admin" ? "page" : undefined} onClick={() => navigate("admin")}><Icon name="library" size={18} />Knihovna obsahu{route === "admin" && <Indicator group="main" />}</button>}
-        </nav>
-        <div className="account">
-          <Action icon="help" label="Nápověda a klávesové zkratky" onClick={() => setHelp(true)} />
-          <span><Icon name="person" />{isAdmin ? "Administrátor" : "Obchodník"}</span>
-          <Action icon="logout" label="Odhlásit se" onClick={handleLogout} />
-        </div>
-      </header>
+      {accountHeader}
       <main id="workspace" tabIndex={-1}>
-        {storageError && <p className="error" role="alert">Prohlížeč nedovolil uložit nastavení. Po zavření stránky se změny ztratí.</p>}
-        {error ? <div className="blank" role="alert"><h1>Knihovnu se nepodařilo načíst</h1><p>{error}</p>
-          <button className="btn" onClick={() => setReload(x => x + 1)}>Zkusit znovu</button></div>
-          : !content ? <div className="blank" role="status">Načítám knihovnu…</div>
-          : <div className="route-stage" data-dir={routeTransition?.dir ?? 0}>
+        <div className="error-screen">
+          <div className="blank" role="alert">
+            <h1>Knihovnu se nepodařilo načíst</h1>
+            <p>{error}</p>
+            <button className="btn" onClick={() => setReload(x => x + 1)}>Zkusit znovu</button>
+          </div>
+        </div>
+      </main>
+    </div>}
+    {ready && <div className="app">
+      <a className="skip" href="#workspace">Přejít na obsah</a>
+      {accountHeader}
+      <main id="workspace" tabIndex={-1}>
+        <CollapseAlert show={storageError}><p className="error" role="alert">Prohlížeč nedovolil uložit nastavení. Po zavření stránky se změny ztratí.</p></CollapseAlert>
+        <div className="route-stage" data-dir={routeTransition?.dir ?? 0}>
+          <MotionStill still={!!routeTransition}>
             <div className={"route" + builderClass} hidden={!showBuilder}>
-              <Builder content={content} setContent={setContent} cfg={cfg} setCfg={setCfg} notify={notify}
+              <Builder content={content!} setContent={setContent} cfg={cfg} setCfg={setCfg} notify={notify}
                 active={route === "builder"} isAdmin={isAdmin} saved={!storageError} />
             </div>
-            {showAdmin && <Admin className={adminClass} content={content} setContent={setContent} notify={notify} onDirtyChange={setAdminDirty} />}
-          </div>}
+            {showAdmin && <Admin className={adminClass} content={content!} setContent={setContent} notify={notify} onDirtyChange={setAdminDirty} />}
+          </MotionStill>
+        </div>
       </main>
       <Modal open={help} title="Nápověda" close={() => setHelp(false)}><Help /></Modal>
       <AnimatePresence mode="wait">
-        {toast && <motion.div key={toast.msg} role={toast.err ? "alert" : "status"} className="toast"
+        {toast && <motion.div key={toast.msg} role={toast.err ? "alert" : "status"} className={"toast " + (toast.err ? "toast-error" : "toast-ok")}
           initial={reduced ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }} transition={timing.enter}
           exit={{ opacity: 0, y: reduced ? 0 : 8, transition: reduced ? { duration: 0 } : timing.exit }}>
-          {toast.msg}
+          <Icon name={toast.err ? "alert" : "check"} size={18} /><span>{toast.msg}</span>
         </motion.div>}
       </AnimatePresence>
-    </div>
-  );
+    </div>}
+    <AnimatePresence>
+      {loading && <motion.div key="loading" className="app-loading" role="status" aria-live="polite"
+        initial={false}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={reduced ? { duration: 0 } : timing.enter}>
+        <span className="app-loading-inner"><span className="spinner" />Načítám…</span>
+      </motion.div>}
+    </AnimatePresence>
+  </>;
 }

@@ -56,6 +56,26 @@ export function formatDateCs(iso) {
   }).format(d);
 }
 
+export function isValidExcelUrl(value) {
+  return !value.trim() || /^https?:\/\/[^\s]+$/i.test(value.trim());
+}
+
+export function slugify(text) {
+  return (
+    String(text || "nabidka")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .toLowerCase()
+      .slice(0, 60) || "nabidka"
+  );
+}
+
+export function exportFilename(customer) {
+  return `VEMA-nabidka-${slugify(customer)}.pptx`;
+}
+
 export function joinCs(items = []) {
   const list = items.filter(Boolean);
   if (list.length === 0) return "";
@@ -141,7 +161,7 @@ export function selectedParts(topic, cfg) {
 function coverPage(title, customer, date, validity, author) {
   const elements = [picture("/seyfor/image1.png", 278, 51, 404, 130.57, "Seyfor")];
   const rows = [[title, 33, true], [customer, 24, false],
-    [[author, date].filter(Boolean).join(" · "), 17, false]];
+    [[author, date].filter(Boolean).join(", "), 17, false]];
   let y = 225;
   for (const [text, fontSize, bold] of rows) {
     if (!text) continue;
@@ -343,20 +363,54 @@ export function buildDeck(content, rawCfg) {
   return { slides, topics, groups, salesperson, cfg };
 }
 
+function pageRanges(pages) {
+  const sorted = [...new Set(pages)].sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i < sorted.length; i++) {
+    let j = i;
+    while (sorted[j + 1] === sorted[j] + 1) j++;
+    out.push(i === j ? String(sorted[i]) : `${sorted[i]}–${sorted[j]}`);
+    i = j;
+  }
+  return out.join(", ");
+}
+
 export function deckTextOverflowIssues(deck) {
   const issues = new Set();
+  const slideIssues = new Map();
   const { cfg } = deck;
   if (cfg.validUntil && (!/^\d{4}-\d{2}-\d{2}$/.test(cfg.validUntil) || !formatDateCs(cfg.validUntil) || new Date(cfg.validUntil).toISOString().slice(0, 10) !== cfg.validUntil || cfg.validUntil < cfg.date)) {
     issues.add("Platnost nabídky musí být nejdříve v den vystavení.");
   }
-  if (cfg.includeSummary && cfg.excelUrl.trim() && !/^https?:\/\/[^\s]+$/i.test(cfg.excelUrl.trim())) {
+  if (cfg.includeSummary && !isValidExcelUrl(cfg.excelUrl)) {
     issues.add("Odkaz na kalkulaci musí začínat https:// nebo http:// a nesmí obsahovat mezery.");
   }
   for (const s of deck.slides) {
-    if (s.issue) issues.add(`Snímek ${s.page} – ${s.issue}.`);
+    if (s.issue) {
+      const pages = slideIssues.get(s.issue) || [];
+      pages.push(s.page);
+      slideIssues.set(s.issue, pages);
+    }
     if (s.type === "topic" && !s.title?.trim()) issues.add("Doplňte v knihovně název modulu.");
   }
+  for (const [issue, pages] of slideIssues) {
+    const where = pages.length === 1 ? `Snímek ${pages[0]}` : `Snímky ${pageRanges(pages)}`;
+    issues.add(`${where} – ${issue}.`);
+  }
   return [...issues];
+}
+
+export function libraryIssues(content) {
+  const deck = buildDeck(content, {
+    topicIds: content.topics.map(t => t.id),
+    includeCompany: true,
+    includeOverview: true,
+    includeSummary: true,
+    includeContact: true,
+    presentationTitle: "Kontrola knihovny",
+    customer: "Kontrola knihovny",
+  });
+  return deckTextOverflowIssues(deck);
 }
 
 export function deckWarnings(content, cfg, deck = buildDeck(content, cfg)) {

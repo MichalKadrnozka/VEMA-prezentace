@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { prefersReduced, timing } from "./Motion";
+import { cssVar, prefersReduced, timing } from "./Motion";
 import { Modal } from "./Controls";
 import { Icon } from "./Icon";
 
@@ -10,6 +10,7 @@ type Drag = {
 
 type Props = {
   labels: string[];
+  keys?: (string | number)[];
   onMove: (from: number, to: number) => void;
   children: (index: number, handle: ReactNode) => ReactNode;
 };
@@ -18,12 +19,31 @@ type Props = {
 // independently of the transforms used for drag and drop.
 export function useRowMotion(count: number) {
   const container = useRef<HTMLDivElement>(null);
-  const pending = useRef<{ index: number; count: number; height: number } | null>(null);
+  const pending = useRef<{ index: number; count: number; height: number; top: number; left: number; width: number; containerHeight: number; parent?: HTMLElement | null; clone?: HTMLElement } | null>(null);
 
   function prepare(index: number) {
     if (prefersReduced()) return;
     const row = container.current?.querySelectorAll<HTMLElement>(".sort-row")[index];
-    pending.current = { index, count, height: row?.offsetHeight ?? 0 };
+    const parent = row?.parentElement;
+    let clone: HTMLElement | undefined;
+    if (row) {
+      clone = row.cloneNode(true) as HTMLElement;
+      const sources = Array.from(row.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input,textarea,select"));
+      clone.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input,textarea,select").forEach((target, i) => {
+        const source = sources[i];
+        if (!source) return;
+        target.value = source.value;
+        if (target instanceof HTMLInputElement && source instanceof HTMLInputElement) target.checked = source.checked;
+      });
+    }
+    const rect = row?.getBoundingClientRect();
+    const parentRect = parent?.getBoundingClientRect();
+    pending.current = {
+      index, count, height: row?.offsetHeight ?? 0,
+      top: rect && parentRect ? rect.top - parentRect.top : row?.offsetTop ?? 0,
+      left: rect && parentRect ? rect.left - parentRect.left : row?.offsetLeft ?? 0,
+      width: row?.offsetWidth ?? 0, containerHeight: container.current?.offsetHeight ?? 0, parent, clone,
+    };
   }
 
   useLayoutEffect(() => {
@@ -32,12 +52,51 @@ export function useRowMotion(count: number) {
     if (!edit || !container.current || prefersReduced()) return;
     const rows = container.current.querySelectorAll<HTMLElement>(".sort-row");
     const inserted = count > edit.count;
+    const newHeight = container.current.offsetHeight;
+    const followShift = edit.containerHeight - newHeight;
+    if (Math.abs(followShift) > 0.5) {
+      let scope: HTMLElement | null = container.current;
+      while (scope) {
+        let sibling = scope.nextElementSibling;
+        while (sibling) {
+          if (sibling instanceof HTMLElement) {
+            sibling.animate([{ transform: `translateY(${followShift}px)` }, { transform: "none" }], timing.settle);
+          }
+          sibling = sibling.nextElementSibling;
+        }
+        const parent: HTMLElement | null = scope.parentElement;
+        const nextScope: HTMLElement | null = parent && (parent.classList.contains("part-fields") || parent.classList.contains("stack"))
+          ? parent
+          : null;
+        scope = nextScope;
+      }
+    }
     const offset = inserted ? -rows[edit.index].offsetHeight : edit.height;
     if (inserted) {
       rows[edit.index].animate([
         { opacity: 0, translate: "0 -6px" },
         { opacity: 1, translate: "none" },
       ], timing.settle);
+    } else if (edit.clone) {
+      const ghost = edit.clone;
+      ghost.classList.remove("lifted", "tracking");
+      ghost.classList.add("sort-ghost");
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.setAttribute("inert", "");
+      ghost.querySelectorAll<HTMLElement>("button,input,textarea,select,a").forEach(el => { el.tabIndex = -1; });
+      Object.assign(ghost.style, {
+        position: "absolute", top: `${edit.top}px`, left: `${edit.left}px`, width: `${edit.width}px`,
+        height: `${edit.height}px`, margin: "0", pointerEvents: "none", zIndex: "-1", overflow: "hidden",
+      });
+      (edit.parent || container.current).appendChild(ghost);
+      const animation = ghost.animate([
+        { opacity: 1, transform: "none", offset: 0 },
+        { opacity: 1, transform: "translateY(-2px) scale(.995)", offset: 0.35 },
+        { opacity: 0, transform: "translateY(-10px) scale(.97)", offset: 1 },
+      ], { duration: timing.settle.duration, easing: timing.settle.easing, fill: "forwards" });
+      const remove = () => ghost.remove();
+      animation.onfinish = remove;
+      window.setTimeout(remove, timing.settle.duration + 20);
     }
     for (let i = edit.index + Number(inserted); i < rows.length; i++) {
       rows[i].animate([{ translate: `0 ${offset}px` }, { translate: "none" }], timing.settle);
@@ -49,7 +108,7 @@ export function useRowMotion(count: number) {
 
 // Keep the form and preview unchanged until drop. Neighbours slide into the
 // gap using the measured height of the dragged row (including multiline text).
-export function Sortable({ labels, onMove, children }: Props) {
+export function Sortable({ labels, keys, onMove, children }: Props) {
   const list = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const skipClick = useRef(false);
@@ -62,7 +121,15 @@ export function Sortable({ labels, onMove, children }: Props) {
   function begin(from: number, start = 0, pointer?: number) {
     const root = list.current!;
     const rows = Array.from(root.children) as HTMLElement[];
-    rows.forEach(row => row.getAnimations().forEach(animation => animation.cancel()));
+    rows.forEach(row => {
+      row.getAnimations().forEach(animation => animation.cancel());
+      row.querySelectorAll<HTMLElement>(".grip").forEach(grip => {
+        grip.getAnimations().forEach(animation => animation.cancel());
+        grip.style.transition = "";
+      });
+      row.classList.remove("drop-out");
+      row.style.transition = "";
+    });
     const state = { from, to: from, start, y: start, pointer, rows, origin: root.getBoundingClientRect().top, started: false };
     drag.current = state;
     skipClick.current = false;
@@ -122,23 +189,51 @@ export function Sortable({ labels, onMove, children }: Props) {
     skipClick.current = d.pointer != null;
     const to = cancel ? d.from : d.to;
     const previous = d.rows.map(el => el.getBoundingClientRect().top);
-    d.rows.forEach(row => {
-      row.style.transition = "none";
-      row.style.transform = "";
-      row.classList.remove("lifted", "tracking");
-    });
     previous.splice(to, 0, previous.splice(d.from, 1)[0]);
     if (to !== d.from) onMove(d.from, to);
     announce(cancel ? "Přesun zrušen." : `${labels[d.from]} na pozici ${to + 1} z ${labels.length}.`);
     requestAnimationFrame(() => {
       const rows = Array.from(list.current?.children || []) as HTMLElement[];
+      d.rows.forEach(row => {
+        row.style.transition = "none";
+        row.classList.remove("lifted", "tracking");
+        row.style.transform = "";
+        row.querySelectorAll<HTMLElement>(".grip").forEach(grip => { grip.style.transition = "none"; });
+      });
       rows.forEach((row, i) => {
         const delta = previous[i] - row.getBoundingClientRect().top;
-        row.style.transition = "";
         if (delta && !prefersReduced()) {
           row.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], timing.settle);
         }
       });
+      const moved = rows[to];
+      if (moved) moved.classList.add("drop-out");
+      if (moved && !prefersReduced()) {
+        const selectedSurface = cssVar("--selected-surface", "#eaf2fe");
+        const liftShadow = cssVar("--lift-shadow", "0 9px 24px #02344424");
+        const liftRing = cssVar("--lift-ring", "#8cb4ef");
+        const accent = cssVar("--accent", "#1665d8");
+        const muted = cssVar("--muted", "#536675");
+        const baseBg = cssVar("--input-bg", "#ffffff");
+        const gripBg = cssVar("--selected-hover", "#dce9fc");
+        const gripRing = cssVar("--selected-hover-border", "#8fb4e8");
+        moved.animate([
+          { backgroundColor: selectedSurface, boxShadow: `${liftShadow}, 0 0 0 1px ${liftRing}`, scale: "1.008" },
+          { backgroundColor: baseBg, boxShadow: "0 0 0 0 transparent", scale: "1" },
+        ], { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+        const movedGrip = moved.querySelector<HTMLElement>(".grip");
+        movedGrip?.animate([
+          { color: accent, backgroundColor: gripBg, boxShadow: `inset 0 0 0 1px ${gripRing}` },
+          { color: muted, backgroundColor: "transparent", boxShadow: "inset 0 0 0 1px transparent" },
+        ], { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+      }
+      window.setTimeout(() => {
+        rows.forEach(row => {
+          row.classList.remove("drop-out");
+          row.style.transition = "";
+          row.querySelectorAll<HTMLElement>(".grip").forEach(grip => { grip.style.transition = ""; });
+        });
+      }, 220);
       const handle = rows[to]?.querySelector<HTMLElement>(".grip");
       handle?.focus({ preventScroll: true });
       handle?.scrollIntoView({ block: "nearest" });
@@ -206,7 +301,7 @@ export function Sortable({ labels, onMove, children }: Props) {
   return <>
     <span className="sr" id={help}>Kliknutím vyberte pozici nebo stiskněte mezerník, přesuňte šipkami a potvrďte mezerníkem. Esc přesun zruší.</span>
     <div className="sortable" ref={list}>
-      {labels.map((_, i) => <div key={i} className="sort-row">{children(i, handle(i))}</div>)}
+      {labels.map((_, i) => <div key={keys?.[i] ?? i} className="sort-row">{children(i, handle(i))}</div>)}
     </div>
     <span className="sr" role="status">{message}</span>
     <Modal open={choose !== undefined} title="Změnit pořadí" close={() => setChoose(undefined)} onExited={() => {
@@ -220,13 +315,13 @@ export function Sortable({ labels, onMove, children }: Props) {
     }}>
       <div className="stack">
         <p>{choose !== undefined && labels[choose]}</p>
-        <label>Nová pozice<select value={position} onChange={e => setPosition(Number(e.target.value))}>
+        <label>Nová pozice<select data-autofocus value={position} onChange={e => setPosition(Number(e.target.value))}>
           {labels.map((label, i) => <option key={i} value={i}>{i + 1}. {label}</option>)}
         </select></label>
-        <button className="btn primary" onClick={() => {
+        <div className="modal-actions"><button className="btn primary" onClick={() => {
           pendingMove.current = choose;
           setChoose(undefined);
-        }}>Přesunout</button>
+        }}>Přesunout</button></div>
       </div>
     </Modal>
   </>;

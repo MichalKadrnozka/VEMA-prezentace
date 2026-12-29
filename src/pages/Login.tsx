@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { login } from "../api";
 import type { Role } from "../types";
 import { Icon } from "../components/Icon";
+import { SwapText } from "../components/SwapText";
+import { CollapseAlert } from "../components/Motion";
 
 export function Login({ onLogin }: { onLogin: (role: Role) => void }) {
   const [password, setPassword] = useState("");
@@ -25,8 +27,12 @@ export function Login({ onLogin }: { onLogin: (role: Role) => void }) {
           aria-invalid={!!error} aria-describedby={error ? "login-error" : undefined}
           value={password} onChange={e => { setPassword(e.target.value); setError(""); }} />
       </label>
-      {error && <p className="error" id="login-error" role="alert">{error}</p>}
-      <button className="btn primary" disabled={busy}>{busy ? "Přihlašuji…" : "Přihlásit se"}{busy ? <span className="spinner" /> : <Icon name="arrow-right" />}</button>
+      <CollapseAlert show={!!error}><p className="error" id="login-error" role="alert">{error}</p></CollapseAlert>
+      <button className="btn primary" disabled={busy}>
+        <SwapText textKey={busy ? "busy" : "idle"} resize>
+          {busy ? <><span className="spinner" />Přihlašuji…</> : <>Přihlásit se<Icon name="arrow-right" /></>}
+        </SwapText>
+      </button>
     </form>
   </main>;
 }

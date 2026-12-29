@@ -8,32 +8,32 @@ import { Icon, type IconName } from "./Icon";
 export type Notify = (message: string, error?: boolean) => void;
 
 export function Action({ icon, label, ...props }: { icon: IconName; label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" className="action" aria-label={label} title={label} {...props}><Icon name={icon} size={19} /></button>;
+  return <button type="button" className="action" aria-label={label} title={label} {...props}><Icon name={icon} size={20} /></button>;
 }
 
 export function PresenceAction({ show, icon, label, onClick }: { show: boolean; icon: IconName; label: string; onClick?: () => void }) {
   const reduced = useReduced();
   return <AnimatePresence initial={false}>
-    {show && <motion.button type="button" className="action" aria-label={label} title={label}
-      initial={reduced ? false : { opacity: 0, scale: 0.8 }}
+    {show && <motion.button type="button" className="action presence-action" aria-label={label} title={label}
+      initial={reduced ? false : { opacity: 0, scale: 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.8, transition: reduced ? { duration: 0 } : timing.exit }}
-      transition={timing.pop} onClick={onClick}><Icon name={icon} size={19} /></motion.button>}
+      exit={{ opacity: 0, scale: 0.85, transition: reduced ? { duration: 0 } : timing.exit }}
+      transition={timing.pop} onClick={onClick}><Icon name={icon} size={20} /></motion.button>}
   </AnimatePresence>;
 }
 
-export function Search({ label, value, onChange }: { label: string; value: string; onChange: (q: string) => void }) {
+export function Search({ label, value, onChange, id }: { label: string; value: string; onChange: (q: string) => void; id?: string }) {
   const ref = useRef<HTMLInputElement>(null);
   return <div className="search">
     <Icon name="search" size={18} />
-    <input ref={ref} aria-label={label} placeholder={label} value={value}
+    <input id={id} ref={ref} aria-label={label} placeholder={label} value={value}
       onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === "Escape" && value) { e.preventDefault(); onChange(""); } }} />
     <PresenceAction show={!!value} icon="close" label="Zrušit hledání" onClick={() => { onChange(""); ref.current?.focus(); }} />
   </div>;
 }
 
 type DialogProps = {
-  title: string; children: ReactNode; close: () => void; large?: boolean;
+  title: string; children: ReactNode; close: () => void; large?: boolean; compact?: boolean;
 };
 
 export function Modal({ open, onExited, ...props }: DialogProps & { open: boolean; onExited?: () => void }) {
@@ -42,7 +42,7 @@ export function Modal({ open, onExited, ...props }: DialogProps & { open: boolea
   </AnimatePresence>;
 }
 
-function Dialog({ title, children, close, large }: DialogProps) {
+function Dialog({ title, children, close, large, compact }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const present = useIsPresent();
   const reduced = useReduced();
@@ -51,18 +51,23 @@ function Dialog({ title, children, close, large }: DialogProps) {
     const dialog = ref.current!;
     const before = document.activeElement;
     dialog.showModal();
+    const initial = dialog.querySelector<HTMLElement>("[data-autofocus]");
+    if (initial) initial.focus({ preventScroll: true });
     return () => {
       dialog.close();
       if (before instanceof HTMLElement) before.focus({ preventScroll: true });
     };
   }, []);
+  const dialogClass = large ? "cinema" : compact ? "modal modal-confirm" : "modal";
+  const initialMotion = reduced ? false : large ? false : { scale: 0.96, y: 12 };
   return <motion.dialog ref={ref} aria-modal="true" data-leaving={!present || undefined}
-    layout={large || reduced ? false : "position"}
-    initial={reduced ? false : { opacity: 0, scale: large ? 0.985 : 0.96, y: large ? 0 : 12 }}
-    animate={{ opacity: 1, scale: 1, y: 0 }} transition={timing.dialog.enter}
-    exit={{ opacity: 0, scale: reduced || large ? 1 : 0.98, y: reduced || large ? 0 : 6,
-      transition: reduced ? { duration: 0 } : timing.dialog.exit }}
-    className={large ? "cinema" : "modal"} aria-labelledby={id}
+    initial={initialMotion}
+    animate={{ scale: 1, y: 0 }} transition={timing.dialog.enter}
+    exit={large
+      ? { opacity: 0, transition: reduced ? { duration: 0 } : timing.dialog.exit }
+      : { scale: reduced ? 1 : 0.98, y: reduced ? 0 : 6,
+        transition: reduced ? { duration: 0 } : timing.dialog.exit }}
+    className={dialogClass} aria-labelledby={id}
     onCancel={e => { e.preventDefault(); if (present) close(); }}
     onClick={e => { if (present && e.target === e.currentTarget) close(); }}>
     <div className="dialog-content" inert={!present}>
@@ -93,15 +98,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   }
   return <ConfirmContext.Provider value={ask}>
     {children}
-    <Modal open={open} title={request?.title || ""} close={() => answer(false)} onExited={() => setRequest(null)}>
+    <Modal open={open} compact title={request?.title || ""} close={() => answer(false)} onExited={() => setRequest(null)}>
       {request && <div className="confirm-dialog">
         <div className="confirm-message">
-          <span className={request.danger ? "confirm-icon danger" : "confirm-icon"} aria-hidden="true"><Icon name="alert" size={20} /></span>
           <p>{request.message}</p>
         </div>
         <div className="confirm-actions">
-          <button type="button" className="btn" autoFocus onClick={() => answer(false)}>{request.cancelLabel || "Zrušit"}</button>
-          <button type="button" className={request.danger ? "btn btn-danger" : "btn primary"} onClick={() => answer(true)}>
+          <button type="button" className="btn" data-autofocus onClick={() => answer(false)}>{request.cancelLabel || "Zrušit"}</button>
+          <button type="button" className={request.danger ? "btn danger-solid" : "btn primary"} onClick={() => answer(true)}>
             {request.confirmLabel || "Potvrdit"}
           </button>
         </div>
@@ -118,6 +122,12 @@ export function Check({ checked, disabled, indeterminate, onChange }: {
     <input type="checkbox" checked={checked} disabled={disabled}
       aria-checked={indeterminate ? "mixed" : undefined}
       ref={el => { if (el) el.indeterminate = !!indeterminate; }}
+      onKeyDown={e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (!e.repeat) onChange(indeterminate ? true : !checked);
+        }
+      }}
       onChange={e => onChange(e.target.checked)} />
     <span className="checkbox-box" aria-hidden="true">
       <svg viewBox="0 0 18 18" focusable="false">
