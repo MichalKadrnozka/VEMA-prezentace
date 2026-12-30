@@ -82,7 +82,7 @@ async function convertToImages(pptxPath, jobDir, onProgress) {
 }
 
 async function renderSegment({ image, audio, out, sec }) {
-  const args = ["-y", "-loop", "1", "-framerate", "30", "-i", image];
+  const args = ["-y", "-loop", "1", "-framerate", "10", "-i", image];
   if (audio) {
     args.push("-i", audio, "-af", "apad=pad_dur=1.6,aresample=48000");
   } else {
@@ -91,11 +91,12 @@ async function renderSegment({ image, audio, out, sec }) {
   args.push(
     "-t", sec.toFixed(3),
     "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=white,setsar=1",
-    "-r", "30",
+    "-r", "10",
     "-c:v", "libx264",
-    "-preset", "veryfast",
+    "-preset", "ultrafast",
     "-tune", "stillimage",
-    "-crf", "21",
+    "-crf", "23",
+    "-threads", "1",
     "-pix_fmt", "yuv420p",
     "-c:a", "aac",
     "-b:a", "160k",
@@ -152,13 +153,21 @@ export async function renderVideo({ content, cfg, voice, jobId, onProgress = () 
     const percent = 25 + i * 70 / count;
     if (chosenVoice && narr) {
       onProgress(percent, "Vytvářím hlasový komentář", frame);
-      try {
-        audio = await synthesize(narr, path.join(audioDir, String(i + 1)), chosenVoice);
-        voiceDuration = await duration(audio);
-        if (voiceDuration <= 0) throw new Error("Nelze určit délku vytvořeného audia.");
-      } catch (err) {
-        const message = `Na snímku ${i + 1} se nepodařilo vytvořit komentář. ${err.message}`;
-        throw new Error(message);
+      let lastErr;
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        try {
+          audio = await synthesize(narr, path.join(audioDir, String(i + 1)), chosenVoice);
+          voiceDuration = await duration(audio);
+          if (voiceDuration <= 0) throw new Error("Nelze určit délku vytvořeného audia.");
+          lastErr = null;
+          break;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 5) await new Promise((r) => setTimeout(r, 2000 * attempt));
+        }
+      }
+      if (lastErr) {
+        throw new Error(`Na snímku ${i + 1} se nepodařilo vytvořit komentář. ${lastErr.message}`);
       }
     }
 
@@ -170,6 +179,7 @@ export async function renderVideo({ content, cfg, voice, jobId, onProgress = () 
     total += sec;
 
     onProgress(25 + (i + 1) * 70 / count, "Snímek dokončen", { ...frame, completed: i + 1 });
+    await new Promise((r) => setTimeout(r, 300));
   }
 
   onProgress(96, "Spojuji snímky do souboru MP4", { phase: "merge" });

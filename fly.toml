@@ -4,9 +4,17 @@
 #
 
 app = 'vema-prezentace'
-primary_region = 'ams'
+primary_region = 'fra'
 
 [build]
+
+[env]
+  DATA_DIR = '/data'
+
+[mounts]
+  source = 'app_data'
+  destination = '/data'
+
 [http_service]
   internal_port = 8080
   force_https = true
@@ -16,6 +24,6 @@ primary_region = 'ams'
   processes = ['app']
 
 [[vm]]
-  memory = '256mb'
+  memory = '1gb'
   cpu_kind = 'shared'
-  cpus = 1
+  cpus = 2
